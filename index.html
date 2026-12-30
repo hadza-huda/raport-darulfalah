@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator Raport Lipat 4 Halaman - Darul Falah v3</title>
+  <!-- Library SheetJS untuk membaca file Excel .xlsx / .xls -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Amiri (Kaligrafi Arab) & Playfair Display / Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-soft: #eef7f2;
+      --gold: #b58900;
+      --gold-soft: #fdf8e7;
+      --ink: #0f172a;
+      --muted: #475569;
+      --bg: #eef2f6;
+      --paper-w: 297mm;
+      --paper-h: 210mm;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    /* Panel Kontrol Atas */
+    .toolbar {
+      background: linear-gradient(135deg, #0b3d26, #0f5132);
+      color: #fff;
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+      border-bottom: 2px solid var(--gold);
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .toolbar-row:last-child { margin-bottom: 0; }
+    .toolbar h1 {
+      font-size: 15.5px;
+      margin: 0 8px 0 0;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.13);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .ctrl-group select,
+    .ctrl-group input[type="text"],
+    .ctrl-group input[type="number"],
+    .ctrl-group input[type="file"] {
+      font-size: 12px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      color: var(--ink);
+      background: #fff;
+    }
+    .ctrl-group input[type="file"] { max-width: 165px; }
+    .ctrl-group input[type="number"] { width: 52px; text-align: center; }
+    .btn {
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .btn-gold { background: #eab308; color: var(--ink); }
+    .btn-gold:hover { background: #facc15; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+
+    /* Status Badge */
+    .status-bar {
+      max-width: 1140px;
+      margin: 10px auto 0;
+      padding: 0 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .badge {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .badge.ok { background: #dcfce7; color: #166534; }
+
+    /* Editor Ringkas */
+    .editor-panel {
+      max-width: 1140px;
+      margin: 10px auto 14px;
+      background: #fff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      border-top: 3px solid var(--gold);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 14px;
+      font-size: 12px;
+    }
+    .editor-panel label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: #334155;
+    }
+    .editor-panel input, .editor-panel textarea, .editor-panel select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .editor-panel textarea { resize: vertical; min-height: 54px; }
+    .col-span-2 { grid-column: span 2; }
+    @media (max-width: 640px) { .col-span-2 { grid-column: span 1; } }
+
+    /* Area Preview Lembar */
+    #previewArea {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 10px 40px;
+    }
+    .student-bundle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .sheet-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: -12px;
+    }
+
+    /* Kertas Landscape 2 Halaman Berdampingan */
+    .spread-sheet {
+      width: var(--paper-w);
+      height: var(--paper-h);
+      background: #fff;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.15);
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+    }
+    .spread-sheet::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      border-left: 1px dashed #94a3b8;
+      pointer-events: none;
+    }
+
+    .page-half {
+      padding: 9.5mm 11mm;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Frame Bingkai Dekoratif + Hiasan Sudut */
+    .frame-box {
+      border: 2.2px solid var(--primary);
+      outline: 1px solid var(--gold);
+      outline-offset: -4px;
+      height: 100%;
+      padding: 5.5mm 6.5mm;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background:
+        radial-gradient(circle at top left, rgba(181,137,0,0.09), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(15,81,50,0.08), transparent 26%),
+        #fff;
+    }
+    .corner {
+      position: absolute;
+      width: 10mm;
+      height: 10mm;
+      border-color: var(--gold);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner.tl { top: 1.5mm; left: 1.5mm; border-width: 2.5px 0 0 2.5px; }
+    .corner.tr { top: 1.5mm; right: 1.5mm; border-width: 2.5px 2.5px 0 0; }
+    .corner.bl { bottom: 1.5mm; left: 1.5mm; border-width: 0 0 2.5px 2.5px; }
+    .corner.br { bottom: 1.5mm; right: 1.5mm; border-width: 0 2.5px 2.5px 0; }
+
+    /* --- HALAMAN 1: COVER DEPAN (GAYA MTS 1a.docx + ORnamen) --- */
+    .cover-front {
+      text-align: center;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8mm 8mm;
+    }
+    .cover-header-lines {
+      font-size: 9.8pt;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      line-height: 1.55;
+      color: var(--ink);
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 3mm;
+      width: 92%;
+    }
+    .cover-header-lines .main-inst {
+      font-size: 11.2pt;
+      color: var(--primary);
+    }
+    .cover-logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4mm;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 2px solid var(--gold);
+      box-shadow: inset 0 0 0 3px #fff, 0 0 0 1.5px var(--primary);
+    }
+    .cover-logo {
+      width: 38mm;
+      height: 38mm;
+      object-fit: contain;
+      display: block;
+    }
+    .cover-student-card {
+      width: 92%;
+      border: 1.5px solid var(--primary);
+      border-radius: 6px;
+      background: var(--primary-soft);
+      padding: 4.5mm 6mm;
+      text-align: left;
+    }
+    .cover-field-label {
+      font-size: 8.2pt;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 0.8mm;
+    }
+    .cover-field-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: var(--ink);
+      border-bottom: 1.5px solid var(--gold);
+      padding-bottom: 1.5mm;
+      margin-bottom: 3.5mm;
+    }
+    .cover-field-val:last-child { margin-bottom: 0; }
+    .cover-arab-bottom {
+      font-family: 'Amiri', serif;
+      font-size: 15pt;
+      color: var(--primary);
+    }
+
+    /* --- HALAMAN 2: NASEHAT WALI KELAS & KALIGRAFI --- */
+    .nasehat-page { justify-content: space-between; }
+    .nasehat-header {
+      text-align: center;
+      border-bottom: 1.5px solid var(--gold);
+      padding-bottom: 2.5mm;
+    }
+    .caligraphy-bismillah {
+      font-family: 'Amiri', serif;
+      font-size: 21pt;
+      color: var(--primary);
+      line-height: 1.35;
+    }
+    .caligraphy-quote {
+      font-family: 'Amiri', serif;
+      font-size: 15.5pt;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--primary-soft);
+      border-right: 4px solid var(--gold);
+      border-left: 4px solid var(--primary);
+      padding: 3.5mm 5mm;
+      margin: 3mm 0;
+      text-align: center;
+      direction: rtl;
+      line-height: 1.75;
+      border-radius: 4px;
+    }
+    .nasehat-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-top: 1.5mm;
+    }
+    .nasehat-body {
+      font-size: 9.8pt;
+      line-height: 1.72;
+      text-align: justify;
+      white-space: pre-line;
+      flex: 1;
+      padding: 2.5mm 1mm;
+    }
+    .nasehat-sign {
+      text-align: right;
+      font-size: 9.2pt;
+      padding-right: 4mm;
+    }
+    .ttd-box {
+      height: 13mm;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+    .ttd-box-center {
+      height: 11mm;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .ttd-img {
+      max-height: 12mm;
+      max-width: 36mm;
+      object-fit: contain;
+    }
+
+    /* --- HALAMAN 3: NILAI (GAYA MTS 1a.docx) --- */
+    .kop-mini {
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 1.8mm;
+      margin-bottom: 2mm;
+    }
+    .kop-mini img { width: 11mm; height: 11mm; object-fit: contain; }
+    .kop-mini-title { font-size: 8.8pt; font-weight: 700; color: var(--primary); line-height: 1.25; }
+    .kop-mini-sub { font-size: 7.1pt; color: var(--muted); }
+
+    .identitas-strip {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1mm 4mm;
+      font-size: 7.6pt;
+      background: var(--gold-soft);
+      border: 1px solid #d6c38c;
+      padding: 1.4mm 2.5mm;
+      margin-bottom: 2mm;
+      border-radius: 3px;
+    }
+
+    .nilai-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.2pt;
+      margin-bottom: 1.8mm;
+    }
+    .nilai-table th, .nilai-table td {
+      border: 1px solid #334155;
+      padding: 0.75mm 1.5mm;
+    }
+    .nilai-table th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+    }
+    .nilai-table tr:nth-child(even) td { background: #f8fafc; }
+    .nilai-table tr.summary-row td {
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+
+    .catatan-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2mm;
+      font-size: 7pt;
+      margin-bottom: 1.6mm;
+    }
+    .catatan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7pt;
+    }
+    .catatan-table th, .catatan-table td {
+      border: 1px solid #334155;
+      padding: 0.75mm 1.5mm;
+      vertical-align: top;
+    }
+    .catatan-table th {
+      background: #e2e8f0;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .ttd-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      text-align: center;
+      font-size: 7.4pt;
+      margin-top: auto;
+      padding-top: 1.5mm;
+    }
+
+    /* --- HALAMAN 4: COVER BELAKANG --- */
+    .cover-back {
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      gap: 6mm;
+    }
+    .back-doa {
+      font-family: 'Amiri', serif;
+      font-size: 16pt;
+      color: var(--primary);
+      line-height: 1.9;
+      direction: rtl;
+    }
+    .back-address {
+      font-size: 8.8pt;
+      color: #334155;
+      line-height: 1.65;
+      border-top: 1.5px solid var(--gold);
+      padding-top: 4mm;
+      width: 85%;
+    }
+
+    /* Mode Print */
+    @page {
+      size: landscape;
+      margin: 0;
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar, .editor-panel, .status-bar, .sheet-label { display: none !important; }
+      #previewArea { padding: 0; gap: 0; }
+      .student-bundle { gap: 0; }
+      .spread-sheet {
+        box-shadow: none;
+        margin: 0;
+        width: var(--paper-w);
+        height: var(--paper-h);
+      }
+      .spread-sheet::after { border-left: 0.5pt dotted #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANEL KONTROL -->
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <h1>📘 Raport Lipat 4 Hal. — Darul Falah v3</h1>
+      <div class="ctrl-group">
+        <label>Excel:</label>
+        <input type="file" id="excelInput" accept=".xlsx,.xls">
+      </div>
+      <div class="ctrl-group">
+        <label>Logo:</label>
+        <input type="file" id="logoInput" accept="image/*">
+      </div>
+      <div class="ctrl-group">
+        <label>TTD Wali:</label>
+        <input type="file" id="ttdInput" accept="image/*">
+      </div>
+      <div class="ctrl-group">
+        <label>Kertas:</label>
+        <select id="paperSize" onchange="applyPaperSize()">
+          <option value="A4">A4 Landscape (297×210 mm)</option>
+          <option value="F4">F4 Landscape (330×215 mm)</option>
+        </select>
+      </div>
+    </div>
+    <div class="toolbar-row">
+      <div class="ctrl-group">
+        <label>Kelas (Sheet):</label>
+        <select id="sheetSelect" onchange="loadSelectedSheet()">
+          <option value="">-- Unggah Excel dulu --</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Mode Cetak:</label>
+        <select id="printMode" onchange="togglePrintMode()">
+          <option value="single">1 Santri Saja</option>
+          <option value="range">Rentang Nomor</option>
+          <option value="all">Semua Santri di Kelas Ini</option>
+        </select>
+      </div>
+      <div class="ctrl-group" id="singleGroup">
+        <label>Santri:</label>
+        <select id="studentSelect" onchange="renderReport()">
+          <option value="">-- Pilih Santri --</option>
+        </select>
+      </div>
+      <div class="ctrl-group" id="rangeGroup" style="display:none;">
+        <label>Dari no:</label>
+        <input type="number" id="rangeStart" min="1" value="1" onchange="renderReport()">
+        <label>s/d:</label>
+        <input type="number" id="rangeEnd" min="1" value="5" onchange="renderReport()">
+      </div>
+      <button class="btn btn-gold" onclick="window.print()">🖨️ Cetak / PDF</button>
+      <button class="btn btn-blue" onclick="exportToWord()">📄 Ekspor MS Word</button>
+    </div>
+  </div>
+
+  <!-- STATUS DETEKSI SHEET & KOLOM -->
+  <div class="status-bar" id="statusBar">
+    <span class="badge" id="badgeKode">Kode Pelajaran: Kamus bawaan</span>
+    <span class="badge" id="badgeWali">Wali Kelas: Manual</span>
+    <span class="badge" id="badgeAbsen">Absensi (S/I/A): Manual / Custom</span>
+    <span class="badge" id="badgeNasehat">Nasehat: Default</span>
+  </div>
+
+  <!-- EDITOR DATA TAMBAHAN -->
+  <div class="editor-panel">
+    <div>
+      <label>Tingkat / Jenjang Cover (Hal. 1)</label>
+      <select id="jenjangInput" onchange="renderReport()">
+        <option value="TINGKAT TSANAWI / WUSHTHO">TINGKAT TSANAWI / WUSHTHO</option>
+        <option value="TINGKAT ALIYAH / ULYA">TINGKAT ALIYAH / ULYA</option>
+        <option value="PROGRAM TAKHASHUSH">PROGRAM TAKHASHUSH</option>
+      </select>
+    </div>
+    <div>
+      <label>Semester / Tahun Ajaran</label>
+      <input type="text" id="semesterInput" value="Semester Akhir 1443 H" oninput="renderReport()">
+    </div>
+    <div>
+      <label>Nama Wali Kelas</label>
+      <select id="waliSelect" style="display:none;margin-bottom:4px;" onchange="onWaliSelectChange()"></select>
+      <input type="text" id="waliInput" value="Ustadz ...................." placeholder="Ketik nama wali kelas..." oninput="renderReport()">
+    </div>
+    <div>
+      <label>Kota & Tanggal Raport</label>
+      <input type="text" id="tglInput" value="Sragen, 25 Dzulhijjah 1443 H" oninput="renderReport()">
+    </div>
+    <div>
+      <label>Custom Sakit / Izin / Alpa (Jika tidak ada di Excel)</label>
+      <div style="display:flex;gap:4px;">
+        <input type="text" id="sakitInput" value="-" placeholder="S" oninput="renderReport()">
+        <input type="text" id="izinInput" value="-" placeholder="I" oninput="renderReport()">
+        <input type="text" id="alpaInput" value="-" placeholder="A" oninput="renderReport()">
+      </div>
+    </div>
+    <div>
+      <label>Kelakuan / Ibadah & Hafalan</label>
+      <input type="text" id="prestasiInput" value="Tahfidh & Sholat Jama'ah Baik" oninput="renderReport()">
+    </div>
+    <div class="col-span-2">
+      <label>Kaligrafi Arab (Hal. 2)</label>
+      <input type="text" id="arabQuoteInput" value="مَنْ جَدَّ وَجَدَ وَمَنْ صَبَرَ ظَفِرَ وَمَنْ سَارَ عَلَى الدَّرْبِ وَصَلَ" style="font-family:'Amiri',serif;font-size:15px;direction:rtl;" oninput="renderReport()">
+    </div>
+    <div class="col-span-2">
+      <label>Isi Nasehat Wali Kelas Default (Dipakai jika kolom "Nasehat" di Excel kosong/tidak ada)</label>
+      <textarea id="nasehatInput" oninput="renderReport()">Anakku yang sholih/sholihah, teruslah bersemangat dalam menuntut ilmu agama dan menjaga adab kepada guru serta orang tua. Nilai di lembar ini bukanlah akhir dari perjuangan, melainkan cermin untuk terus memperbaiki diri.
+
+Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadilah teladan kebaikan di manapun berada.</textarea>
+    </div>
+  </div>
+
+  <!-- AREA PREVIEW 2 SISI (4 HALAMAN PER SANTRI) -->
+  <div id="previewArea"></div>
+
+  <script>
+    const DEFAULT_MAPEL_NAMES = {
+      AH: "Akhlaq", AQ: "Aqidah", AR: "Bahasa Arab", ASH: "Ash-Sharf",
+      BE: "Bahasa Inggris", BI: "Bahasa Indonesia", BO: "Biologi / IPA",
+      DK: "Dakwah", FA: "Faraidh / Fashahah", FQ: "Fiqih",
+      HD: "Hadits", IA: "Ilmu Alat", IM: "Imla' / Khoth", IPS: "IPS",
+      IS: "Ilmu Shorof / Tarikh", K: "Khat / Kaligrafi", MD: "Mu'jam / Muthala'ah",
+      MH: "Mahfudzot", MK: "Muhaadatsah", MS: "Mustholah Hadits",
+      MT: "Matematika", NW: "Nahwu", QR: "Al-Qur'an / Qiro'ah",
+      SF: "Shorof", SR: "Siroh / Tarikh", TF: "Tafsir", TH: "Tahfidz",
+      TJ: "Tajwid", TQ: "Tahsinul Qur'an", AB: "Adab / Balaghah"
+    };
+
+    let mapelDict = { ...DEFAULT_MAPEL_NAMES };
+    let waliList = [];
+    let workbook = null;
+    let currentStudents = [];
+    let currentSubjects = [];
+    let currentLogoSrc = "1001351424.png";
+    let currentTtdSrc = "";
+
+    document.getElementById('excelInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const data = new Uint8Array(evt.target.result);
+        workbook = XLSX.read(data, { type: 'array' });
+
+        parseKodePelajaranSheet();
+        parseWaliKelasSheet();
+
+        const sheetSel = document.getElementById('sheetSelect');
+        sheetSel.innerHTML = '';
+        workbook.SheetNames.forEach(name => {
+          const low = name.trim().toLowerCase();
+          if (low.includes('kode pelajaran') || low.includes('wali kelas')) return;
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          sheetSel.appendChild(opt);
+        });
+        loadSelectedSheet();
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function parseKodePelajaranSheet() {
+      mapelDict = { ...DEFAULT_MAPEL_NAMES };
+      const badge = document.getElementById('badgeKode');
+      const foundName = workbook.SheetNames.find(n => n.trim().toLowerCase().includes('kode pelajaran'));
+      if (!foundName) {
+        badge.textContent = 'Kode Pelajaran: Kamus bawaan';
+        badge.className = 'badge';
+        return;
+      }
+      const ws = workbook.Sheets[foundName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      let count = 0;
+      rows.forEach((row) => {
+        const c0 = String(row[0] || '').trim();
+        const c1 = String(row[1] || '').trim();
+        const c2 = String(row[2] || '').trim();
+        if (c0.toUpperCase() === 'KODE' || c1.toUpperCase() === 'KODE' || c1.toUpperCase() === 'MATA PELAJARAN') return;
+        if (c0 && c1 && !/^\d+$/.test(c0)) {
+          mapelDict[c0.toUpperCase()] = c1;
+          count++;
+        } else if (c1 && c2) {
+          mapelDict[c1.toUpperCase()] = c2;
+          count++;
+        }
+      });
+      badge.textContent = `Kode Pelajaran: Sheet "${foundName}" (${count} mapel)`;
+      badge.className = 'badge ok';
+    }
+
+    function parseWaliKelasSheet() {
+      waliList = [];
+      const waliSel = document.getElementById('waliSelect');
+      const badge = document.getElementById('badgeWali');
+      const foundName = workbook.SheetNames.find(n => n.trim().toLowerCase().includes('wali kelas'));
+      if (!foundName) {
+        waliSel.style.display = 'none';
+        badge.textContent = 'Wali Kelas: Manual';
+        badge.className = 'badge';
+        return;
+      }
+      const ws = workbook.Sheets[foundName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      rows.forEach((row) => {
+        for (let i = 0; i < row.length; i++) {
+          const val = String(row[i] || '').trim();
+          const up = val.toUpperCase();
+          if (!val || /^\d+$/.test(val) || up === 'NO' || up === 'NO.' || up === 'KELAS' || up.includes('NAMA WALI')) continue;
+          if (!waliList.includes(val)) waliList.push(val);
+        }
+      });
+
+      if (waliList.length > 0) {
+        waliSel.innerHTML = '<option value="">-- Pilih Wali Kelas dari Excel --</option>' +
+          waliList.map(w => `<option value="${w}">${w}</option>`).join('') +
+          '<option value="__CUSTOM__">[ Ketik Manual / Custom ]</option>';
+        waliSel.style.display = 'block';
+        badge.textContent = `Wali Kelas: Sheet "${foundName}" (${waliList.length} data)`;
+        badge.className = 'badge ok';
+      } else {
+        waliSel.style.display = 'none';
+        badge.textContent = 'Wali Kelas: Manual';
+        badge.className = 'badge';
+      }
+    }
+
+    function onWaliSelectChange() {
+      const val = document.getElementById('waliSelect').value;
+      const input = document.getElementById('waliInput');
+      if (val && val !== '__CUSTOM__') input.value = val;
+      else if (val === '__CUSTOM__') input.focus();
+      renderReport();
+    }
+
+    document.getElementById('logoInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => { currentLogoSrc = evt.target.result; renderReport(); };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('ttdInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => { currentTtdSrc = evt.target.result; renderReport(); };
+      reader.readAsDataURL(file);
+    });
+
+    function applyPaperSize() {
+      const size = document.getElementById('paperSize').value;
+      if (size === 'F4') {
+        document.documentElement.style.setProperty('--paper-w', '330mm');
+        document.documentElement.style.setProperty('--paper-h', '215mm');
+      } else {
+        document.documentElement.style.setProperty('--paper-w', '297mm');
+        document.documentElement.style.setProperty('--paper-h', '210mm');
+      }
+    }
+
+    function togglePrintMode() {
+      const mode = document.getElementById('printMode').value;
+      document.getElementById('singleGroup').style.display = mode === 'single' ? 'flex' : 'none';
+      document.getElementById('rangeGroup').style.display = mode === 'range' ? 'flex' : 'none';
+      renderReport();
+    }
+
+    function loadSelectedSheet() {
+      if (!workbook) return;
+      const sheetName = document.getElementById('sheetSelect').value;
+      if (!sheetName) return;
+      const ws = workbook.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+      const upperName = sheetName.toUpperCase();
+      if (upperName.includes('TKH')) {
+        document.getElementById('jenjangInput').value = 'PROGRAM TAKHASHUSH';
+      } else if (upperName.includes('MA') || upperName.includes('ALIYAH')) {
+        document.getElementById('jenjangInput').value = 'TINGKAT ALIYAH / ULYA';
+      } else {
+        document.getElementById('jenjangInput').value = 'TINGKAT TSANAWI / WUSHTHO';
+      }
+
+      let labelRowIdx = 1, headerRowIdx = 2;
+      for (let i = 0; i < Math.min(6, rows.length); i++) {
+        if (rows[i].join(' ').toUpperCase().includes('NAMA SANTRI')) {
+          labelRowIdx = i; headerRowIdx = i + 1; break;
+        }
+      }
+
+      const labelRow = rows[labelRowIdx] || [];
+      const codeRow = rows[headerRowIdx] || [];
+
+      currentSubjects = [];
+      let jmlIdx = -1, avgIdx = -1, rkIdx = -1;
+      let sakitIdx = -1, izinIdx = -1, alpaIdx = -1, nasehatIdx = -1;
+
+      const maxCols = Math.max(labelRow.length, codeRow.length);
+      for (let c = 3; c < maxCols; c++) {
+        const top = String(labelRow[c] || '').trim().toUpperCase();
+        const bot = String(codeRow[c] || '').trim().toUpperCase();
+        const combined = (top + ' ' + bot).trim();
+
+        if (top.includes('JML') || bot === 'JML') { jmlIdx = c; continue; }
+        if (top.includes('RATA') || bot.includes('RATA')) { avgIdx = c; continue; }
+        if (top === 'RK' || top === 'RNK' || top.includes('RKNG') || bot === 'RK' || bot === 'RNK') { rkIdx = c; continue; }
+        if (combined.includes('SAKIT') || top === 'S' || bot === 'S') { sakitIdx = c; continue; }
+        if (combined.includes('IZIN') || combined.includes('IJIN') || top === 'I' || bot === 'I') { izinIdx = c; continue; }
+        if (combined.includes('ALPA') || combined.includes('ALPHA') || combined.includes('TANPA KET') || top === 'A' || bot === 'A') { alpaIdx = c; continue; }
+        if (combined.includes('NASEHAT') || combined.includes('NASIHAT')) { nasehatIdx = c; continue; }
+
+        const rawBot = String(codeRow[c] || '').trim();
+        if (rawBot !== "" && jmlIdx === -1 && sakitIdx === -1 && izinIdx === -1 && alpaIdx === -1 && nasehatIdx === -1) {
+          currentSubjects.push({
+            col: c,
+            code: rawBot,
+            name: mapelDict[rawBot.toUpperCase()] || rawBot
+          });
+        }
+      }
+
+      const badgeAbsen = document.getElementById('badgeAbsen');
+      if (sakitIdx !== -1 || izinIdx !== -1 || alpaIdx !== -1) {
+        badgeAbsen.textContent = 'Absensi (S/I/A): Dari Excel';
+        badgeAbsen.className = 'badge ok';
+      } else {
+        badgeAbsen.textContent = 'Absensi (S/I/A): Manual / Custom';
+        badgeAbsen.className = 'badge';
+      }
+
+      const badgeNasehat = document.getElementById('badgeNasehat');
+      if (nasehatIdx !== -1) {
+        badgeNasehat.textContent = 'Nasehat: Dari kolom Excel';
+        badgeNasehat.className = 'badge ok';
+      } else {
+        badgeNasehat.textContent = 'Nasehat: Default editor';
+        badgeNasehat.className = 'badge';
+      }
+
+      currentStudents = [];
+      for (let r = headerRowIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const nama = String(row[2] || '').trim();
+        if (!nama) continue;
+        const scores = {};
+        currentSubjects.forEach(s => {
+          const val = parseFloat(row[s.col]);
+          scores[s.code] = !isNaN(val) ? val : (row[s.col] !== "" ? row[s.col] : "-");
+        });
+        currentStudents.push({
+          no: row[0],
+          nis: row[1],
+          nama: nama,
+          kelas: sheetName,
+          scores: scores,
+          jml: jmlIdx !== -1 ? row[jmlIdx] : "-",
+          rata: avgIdx !== -1 ? (typeof row[avgIdx] === 'number' ? row[avgIdx].toFixed(2) : row[avgIdx]) : "-",
+          rkng: rkIdx !== -1 ? row[rkIdx] : "-",
+          sakit: sakitIdx !== -1 && row[sakitIdx] !== "" ? row[sakitIdx] : null,
+          izin: izinIdx !== -1 && row[izinIdx] !== "" ? row[izinIdx] : null,
+          alpa: alpaIdx !== -1 && row[alpaIdx] !== "" ? row[alpaIdx] : null,
+          nasehat: nasehatIdx !== -1 && String(row[nasehatIdx] || '').trim() !== "" ? String(row[nasehatIdx]).trim() : null
+        });
+      }
+
+      // Hitung rata-rata kelas per mata pelajaran
+      currentSubjects.forEach(s => {
+        const nums = currentStudents
+          .map(st => parseFloat(st.scores[s.code]))
+          .filter(n => !isNaN(n));
+        s.classAvg = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : "-";
+      });
+
+      const studentSel = document.getElementById('studentSelect');
+      studentSel.innerHTML = '';
+      currentStudents.forEach((st, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${idx + 1}. ${st.nama} (NIS: ${st.nis})`;
+        studentSel.appendChild(opt);
+      });
+
+      document.getElementById('rangeStart').value = 1;
+      document.getElementById('rangeEnd').value = Math.max(1, currentStudents.length);
+      document.getElementById('rangeEnd').max = Math.max(1, currentStudents.length);
+
+      renderReport();
+    }
+
+    function getSelectedStudents() {
+      if (currentStudents.length === 0) {
+        return [{
+          nis: "4602",
+          nama: "ABRAHAM ALEX PRATAMA",
+          kelas: "1A",
+          scores: { Ah: 80, Aq: 77, Fq: 77, Nw: 85, Sf: 84, Qr: 75, Th: 80, Tq: 80 },
+          jml: "638", rata: "79.75", rkng: "2",
+          sakit: null, izin: null, alpa: null, nasehat: null
+        }];
+      }
+      const mode = document.getElementById('printMode').value;
+      if (mode === 'all') return currentStudents;
+      if (mode === 'range') {
+        let start = parseInt(document.getElementById('rangeStart').value, 10) || 1;
+        let end = parseInt(document.getElementById('rangeEnd').value, 10) || currentStudents.length;
+        if (start < 1) start = 1;
+        if (end > currentStudents.length) end = currentStudents.length;
+        if (start > end) [start, end] = [end, start];
+        return currentStudents.slice(start - 1, end);
+      }
+      const idx = parseInt(document.getElementById('studentSelect').value, 10) || 0;
+      return [currentStudents[idx] || currentStudents[0]];
+    }
+
+    function buildStudentBundleHtml(st, subjects, cfg, bundleIdx, totalBundle) {
+      const rowsHtml = subjects.map((s, i) => {
+        const val = st.scores[s.code] ?? '-';
+        const avgClass = s.classAvg ?? '-';
+        return `
+          <tr>
+            <td class="text-center">${i + 1}</td>
+            <td>${s.name} <span style="color:#64748b;">(${s.code})</span></td>
+            <td class="text-center"><strong>${val}</strong></td>
+            <td class="text-center">${avgClass}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const finalSakit = st.sakit !== null ? st.sakit : cfg.sakit;
+      const finalIzin = st.izin !== null ? st.izin : cfg.izin;
+      const finalAlpa = st.alpa !== null ? st.alpa : cfg.alpa;
+      const finalNasehat = st.nasehat !== null ? st.nasehat : cfg.nasehat;
+      const ttdImgTag = currentTtdSrc ? `<img src="${currentTtdSrc}" class="ttd-img" alt="TTD">` : '';
+      const totalSantri = currentStudents.length || '-';
+
+      return `
+        <div class="student-bundle">
+          <div class="sheet-label">[${bundleIdx + 1}/${totalBundle}] ${st.nama} — Sisi Depan (Kiri: Hal. 4 Cover Belakang | Kanan: Hal. 1 Cover Depan)</div>
+          <div class="spread-sheet">
+            <!-- HALAMAN 4: COVER BELAKANG -->
+            <div class="page-half">
+              <div class="frame-box cover-back">
+                <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+                <img src="${currentLogoSrc}" class="cover-logo" style="width:26mm;height:26mm;opacity:0.92;" alt="Logo">
+                <div class="back-doa">
+                  رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا<br>
+                  اللَّهُمَّ انْفَعْنَا بِمَا عَلَّمْتَنَا وَعَلِّمْنَا مَا يَنْفَعُنَا
+                </div>
+                <div style="font-size:8.8pt;color:#475569;font-style:italic;width:85%;">
+                  "Ya Rabbku, tambahkanlah kepadaku ilmu dan karuniakanlah kepadaku pemahaman yang baik."
+                </div>
+                <div class="back-address">
+                  <strong>MA'HAD AL ISLAM DARUL FALAH</strong><br>
+                  Pilang Bangu, Sepat, Masaran, Sragen, Jawa Tengah<br>
+                  Laporan Penilaian Hasil Ta'lim • ${cfg.semester}
+                </div>
+              </div>
+            </div>
+
+            <!-- HALAMAN 1: COVER DEPAN -->
+            <div class="page-half">
+              <div class="frame-box cover-front">
+                <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+                <div class="cover-header-lines">
+                  LAPORAN PENILAIAN HASIL TA'LIM<br>
+                  <span class="main-inst">MA'HAD AL ISLAM DARUL FALAH</span><br>
+                  ${cfg.jenjang}<br>
+                  PILANG BANGU, SEPAT, MASARAN, SRAGEN
+                </div>
+
+                <div class="cover-logo-wrap">
+                  <img src="${currentLogoSrc}" class="cover-logo" alt="Logo Darul Falah">
+                </div>
+
+                <div class="cover-student-card">
+                  <div class="cover-field-label">Nama Santri</div>
+                  <div class="cover-field-val">${st.nama}</div>
+                  <div class="cover-field-label">Nomor Induk / Kelas</div>
+                  <div class="cover-field-val">${st.nis} &nbsp;•&nbsp; Kelas ${st.kelas}</div>
+                </div>
+
+                <div class="cover-arab-bottom">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيْمِ • ${cfg.semester}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-label">[${bundleIdx + 1}/${totalBundle}] ${st.nama} — Sisi Belakang (Kiri: Hal. 2 Nasehat Wali Kelas | Kanan: Hal. 3 Nilai & Catatan)</div>
+          <div class="spread-sheet">
+            <!-- HALAMAN 2: NASEHAT WALI KELAS & KALIGRAFI -->
+            <div class="page-half">
+              <div class="frame-box nasehat-page">
+                <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+                <div class="nasehat-header">
+                  <div class="caligraphy-bismillah">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+                  <div class="nasehat-title">Nasehat Wali Kelas</div>
+                </div>
+                <div class="caligraphy-quote">${cfg.arabQuote}</div>
+                <div class="nasehat-body">${finalNasehat}</div>
+                <div class="nasehat-sign">
+                  <div>${cfg.tgl}</div>
+                  <div>Wali Kelas ${st.kelas},</div>
+                  <div class="ttd-box">${ttdImgTag}</div>
+                  <div><strong><u>${cfg.wali}</u></strong></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- HALAMAN 3: NILAI, RATA-RATA KELAS & CATATAN -->
+            <div class="page-half">
+              <div class="frame-box" style="padding:4mm 5mm;">
+                <div class="kop-mini">
+                  <img src="${currentLogoSrc}" alt="Logo">
+                  <div>
+                    <div class="kop-mini-title">MA'HAD AL ISLAM DARUL FALAH</div>
+                    <div class="kop-mini-sub">Pilang Bangu, Sepat, Masaran, Sragen • ${cfg.semester}</div>
+                  </div>
+                </div>
+
+                <div class="identitas-strip">
+                  <div><strong>Nama:</strong> ${st.nama}</div>
+                  <div><strong>NIS:</strong> ${st.nis} &nbsp;|&nbsp; <strong>Kelas:</strong> ${st.kelas}</div>
+                </div>
+
+                <table class="nilai-table">
+                  <thead>
+                    <tr>
+                      <th width="7%">No</th>
+                      <th width="55%">Mata Pelajaran</th>
+                      <th width="16%">Nilai</th>
+                      <th width="22%">Rata-rata Kelas</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHtml}
+                    <tr class="summary-row">
+                      <td colspan="2" class="text-right">Jumlah Nilai</td>
+                      <td class="text-center">${st.jml}</td>
+                      <td class="text-center">-</td>
+                    </tr>
+                    <tr class="summary-row">
+                      <td colspan="2" class="text-right">Nilai Rata-rata</td>
+                      <td class="text-center">${st.rata}</td>
+                      <td class="text-center">-</td>
+                    </tr>
+                    <tr class="summary-row">
+                      <td colspan="2" class="text-right">Peringkat</td>
+                      <td colspan="2" class="text-center">${st.rkng} dari ${totalSantri} anak</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="catatan-grid">
+                  <table class="catatan-table">
+                    <thead><tr><th colspan="2">Kelakuan & Prestasi</th></tr></thead>
+                    <tbody>
+                      <tr><td>Ibadah / Hafalan</td><td>${cfg.prestasi}</td></tr>
+                      <tr><td>Tahfidh Akhir</td><td>${st.scores['TH'] ?? st.scores['Th'] ?? '-'}</td></tr>
+                    </tbody>
+                  </table>
+                  <table class="catatan-table">
+                    <thead><tr><th colspan="2">Kedisiplinan</th></tr></thead>
+                    <tbody>
+                      <tr><td>Sakit / Izin / Alpa</td><td class="text-center"><strong>${finalSakit} / ${finalIzin} / ${finalAlpa}</strong></td></tr>
+                      <tr><td>Ket.</td><td>Hari</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="ttd-row">
+                  <div>
+                    Wali Santri,<br>
+                    <div class="ttd-box-center"></div>
+                    ( ............................ )
+                  </div>
+                  <div>
+                    Wali Kelas ${st.kelas},<br>
+                    <div class="ttd-box-center">${ttdImgTag}</div>
+                    <strong><u>${cfg.wali}</u></strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReport() {
+      const selected = getSelectedStudents();
+      const subjects = currentStudents.length > 0 ? currentSubjects : [
+        { code: "Aq", name: "Aqidah", classAvg: "82.5" },
+        { code: "Ah", name: "Akhlaq", classAvg: "83.5" },
+        { code: "Fq", name: "Fiqih", classAvg: "82.2" },
+        { code: "Nw", name: "Nahwu", classAvg: "81.4" },
+        { code: "Sf", name: "Shorof", classAvg: "80.1" },
+        { code: "Qr", name: "Al-Qur'an / Qiro'ah", classAvg: "84.3" },
+        { code: "Th", name: "Tahfidz", classAvg: "84.4" },
+        { code: "Tq", name: "Tahsinul Qur'an", classAvg: "83.0" }
+      ];
+
+      const cfg = {
+        jenjang: document.getElementById('jenjangInput').value,
+        semester: document.getElementById('semesterInput').value,
+        wali: document.getElementById('waliInput').value,
+        tgl: document.getElementById('tglInput').value,
+        sakit: document.getElementById('sakitInput').value,
+        izin: document.getElementById('izinInput').value,
+        alpa: document.getElementById('alpaInput').value,
+        prestasi: document.getElementById('prestasiInput').value,
+        arabQuote: document.getElementById('arabQuoteInput').value,
+        nasehat: document.getElementById('nasehatInput').value
+      };
+
+      document.getElementById('previewArea').innerHTML = selected
+        .map((st, idx) => buildStudentBundleHtml(st, subjects, cfg, idx, selected.length))
+        .join('');
+    }
+
+    function exportToWord() {
+      const content = document.getElementById('previewArea').innerHTML;
+      const size = document.getElementById('paperSize').value === 'F4' ? '330mm 215mm' : '297mm 210mm';
+      const wordHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8">
+          <title>Raport Lipat Darul Falah</title>
+          <style>
+            @page { size: ${size} landscape; margin: 10mm; }
+            body { font-family: Arial, sans-serif; }
+            table { border-collapse: collapse; width: 100%; }
+            th, td { border: 1px solid #333; padding: 3px 5px; font-size: 8.5pt; }
+            .spread-sheet { page-break-after: always; display: block; width: 100%; margin-bottom: 16px; }
+            .sheet-label { display: none; }
+            .ttd-img { max-height: 46px; }
+          </style>
+        </head>
+        <body>${content}</body>
+        </html>
+      `;
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const mode = document.getElementById('printMode').value;
+      const kelas = document.getElementById('sheetSelect').value || 'Kelas';
+      const fileLabel = mode === 'all' ? `Semua_${kelas}` :
+                        mode === 'range' ? `${kelas}_${document.getElementById('rangeStart').value}-${document.getElementById('rangeEnd').value}` :
+                        (document.getElementById('studentSelect').options[document.getElementById('studentSelect').selectedIndex]?.text || 'Santri');
+      a.href = url;
+      a.download = `Raport_${fileLabel.replace(/[^a-zA-Z0-9\-]/g, '_')}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    renderReport();
+  </script>
+</body>
+</html>
