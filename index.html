@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generator Raport Lipat 4 Halaman - Darul Falah v3</title>
+  <meta name="theme-color" content="#0f5132">
+  <title>Generator Raport Lipat 4 Halaman - Darul Falah</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
   <!-- Library SheetJS untuk membaca file Excel .xlsx / .xls -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Google Fonts: Amiri (Kaligrafi Arab) & Playfair Display / Plus Jakarta Sans -->
@@ -74,7 +78,7 @@
       color: var(--ink);
       background: #fff;
     }
-    .ctrl-group input[type="file"] { max-width: 165px; }
+    .ctrl-group input[type="file"] { max-width: 160px; }
     .ctrl-group input[type="number"] { width: 52px; text-align: center; }
     .btn {
       border: none;
@@ -92,6 +96,8 @@
     .btn-gold:hover { background: #facc15; }
     .btn-blue { background: #2563eb; color: #fff; }
     .btn-blue:hover { background: #1d4ed8; }
+    .btn-soft { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-soft:hover { background: rgba(255,255,255,0.28); }
 
     /* Status Badge */
     .status-bar {
@@ -111,6 +117,7 @@
       font-weight: 600;
     }
     .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
 
     /* Editor Ringkas */
     .editor-panel {
@@ -226,7 +233,7 @@
     .corner.bl { bottom: 1.5mm; left: 1.5mm; border-width: 0 0 2.5px 2.5px; }
     .corner.br { bottom: 1.5mm; right: 1.5mm; border-width: 0 2.5px 2.5px 0; }
 
-    /* --- HALAMAN 1: COVER DEPAN (GAYA MTS 1a.docx + ORnamen) --- */
+    /* --- HALAMAN 1: COVER DEPAN --- */
     .cover-front {
       text-align: center;
       justify-content: space-between;
@@ -364,7 +371,7 @@
       object-fit: contain;
     }
 
-    /* --- HALAMAN 3: NILAI (GAYA MTS 1a.docx) --- */
+    /* --- HALAMAN 3: NILAI --- */
     .kop-mini {
       display: flex;
       align-items: center;
@@ -468,7 +475,6 @@
       width: 85%;
     }
 
-    /* Mode Print */
     @page {
       size: landscape;
       margin: 0;
@@ -493,7 +499,7 @@
   <!-- PANEL KONTROL -->
   <div class="toolbar">
     <div class="toolbar-row">
-      <h1>📘 Raport Lipat 4 Hal. — Darul Falah v3</h1>
+      <h1>📘 Raport Lipat 4 Hal. — Darul Falah</h1>
       <div class="ctrl-group">
         <label>Excel:</label>
         <input type="file" id="excelInput" accept=".xlsx,.xls">
@@ -508,11 +514,12 @@
       </div>
       <div class="ctrl-group">
         <label>Kertas:</label>
-        <select id="paperSize" onchange="applyPaperSize()">
+        <select id="paperSize" onchange="applyPaperSize(); savePrefs();">
           <option value="A4">A4 Landscape (297×210 mm)</option>
           <option value="F4">F4 Landscape (330×215 mm)</option>
         </select>
       </div>
+      <button class="btn btn-soft" id="installBtn" style="display:none;" onclick="installPWA()">📲 Install App</button>
     </div>
     <div class="toolbar-row">
       <div class="ctrl-group">
@@ -543,6 +550,7 @@
       </div>
       <button class="btn btn-gold" onclick="window.print()">🖨️ Cetak / PDF</button>
       <button class="btn btn-blue" onclick="exportToWord()">📄 Ekspor MS Word</button>
+      <button class="btn btn-soft" onclick="resetPrefs()">↺ Reset Setelan</button>
     </div>
   </div>
 
@@ -552,13 +560,14 @@
     <span class="badge" id="badgeWali">Wali Kelas: Manual</span>
     <span class="badge" id="badgeAbsen">Absensi (S/I/A): Manual / Custom</span>
     <span class="badge" id="badgeNasehat">Nasehat: Default</span>
+    <span class="badge" id="badgeMapelCount" style="display:none;"></span>
   </div>
 
   <!-- EDITOR DATA TAMBAHAN -->
   <div class="editor-panel">
     <div>
       <label>Tingkat / Jenjang Cover (Hal. 1)</label>
-      <select id="jenjangInput" onchange="renderReport()">
+      <select id="jenjangInput" onchange="renderReport(); savePrefs();">
         <option value="TINGKAT TSANAWI / WUSHTHO">TINGKAT TSANAWI / WUSHTHO</option>
         <option value="TINGKAT ALIYAH / ULYA">TINGKAT ALIYAH / ULYA</option>
         <option value="PROGRAM TAKHASHUSH">PROGRAM TAKHASHUSH</option>
@@ -566,36 +575,36 @@
     </div>
     <div>
       <label>Semester / Tahun Ajaran</label>
-      <input type="text" id="semesterInput" value="Semester Akhir 1443 H" oninput="renderReport()">
+      <input type="text" id="semesterInput" value="Semester Akhir 1443 H" oninput="renderReport(); savePrefs();">
     </div>
     <div>
       <label>Nama Wali Kelas</label>
       <select id="waliSelect" style="display:none;margin-bottom:4px;" onchange="onWaliSelectChange()"></select>
-      <input type="text" id="waliInput" value="Ustadz ...................." placeholder="Ketik nama wali kelas..." oninput="renderReport()">
+      <input type="text" id="waliInput" value="Ustadz ...................." placeholder="Ketik nama wali kelas..." oninput="renderReport(); savePrefs();">
     </div>
     <div>
       <label>Kota & Tanggal Raport</label>
-      <input type="text" id="tglInput" value="Sragen, 25 Dzulhijjah 1443 H" oninput="renderReport()">
+      <input type="text" id="tglInput" value="Sragen, 25 Dzulhijjah 1443 H" oninput="renderReport(); savePrefs();">
     </div>
     <div>
       <label>Custom Sakit / Izin / Alpa (Jika tidak ada di Excel)</label>
       <div style="display:flex;gap:4px;">
-        <input type="text" id="sakitInput" value="-" placeholder="S" oninput="renderReport()">
-        <input type="text" id="izinInput" value="-" placeholder="I" oninput="renderReport()">
-        <input type="text" id="alpaInput" value="-" placeholder="A" oninput="renderReport()">
+        <input type="text" id="sakitInput" value="-" placeholder="S" oninput="renderReport(); savePrefs();">
+        <input type="text" id="izinInput" value="-" placeholder="I" oninput="renderReport(); savePrefs();">
+        <input type="text" id="alpaInput" value="-" placeholder="A" oninput="renderReport(); savePrefs();">
       </div>
     </div>
     <div>
       <label>Kelakuan / Ibadah & Hafalan</label>
-      <input type="text" id="prestasiInput" value="Tahfidh & Sholat Jama'ah Baik" oninput="renderReport()">
+      <input type="text" id="prestasiInput" value="Tahfidh & Sholat Jama'ah Baik" oninput="renderReport(); savePrefs();">
     </div>
     <div class="col-span-2">
       <label>Kaligrafi Arab (Hal. 2)</label>
-      <input type="text" id="arabQuoteInput" value="مَنْ جَدَّ وَجَدَ وَمَنْ صَبَرَ ظَفِرَ وَمَنْ سَارَ عَلَى الدَّرْبِ وَصَلَ" style="font-family:'Amiri',serif;font-size:15px;direction:rtl;" oninput="renderReport()">
+      <input type="text" id="arabQuoteInput" value="مَنْ جَدَّ وَجَدَ وَمَنْ صَبَرَ ظَفِرَ وَمَنْ سَارَ عَلَى الدَّرْبِ وَصَلَ" style="font-family:'Amiri',serif;font-size:15px;direction:rtl;" oninput="renderReport(); savePrefs();">
     </div>
     <div class="col-span-2">
       <label>Isi Nasehat Wali Kelas Default (Dipakai jika kolom "Nasehat" di Excel kosong/tidak ada)</label>
-      <textarea id="nasehatInput" oninput="renderReport()">Anakku yang sholih/sholihah, teruslah bersemangat dalam menuntut ilmu agama dan menjaga adab kepada guru serta orang tua. Nilai di lembar ini bukanlah akhir dari perjuangan, melainkan cermin untuk terus memperbaiki diri.
+      <textarea id="nasehatInput" oninput="renderReport(); savePrefs();">Anakku yang sholih/sholihah, teruslah bersemangat dalam menuntut ilmu agama dan menjaga adab kepada guru serta orang tua. Nilai di lembar ini bukanlah akhir dari perjuangan, melainkan cermin untuk terus memperbaiki diri.
 
 Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadilah teladan kebaikan di manapun berada.</textarea>
     </div>
@@ -605,6 +614,8 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
   <div id="previewArea"></div>
 
   <script>
+    const STORAGE_KEY = 'raport_df_prefs_v1';
+
     const DEFAULT_MAPEL_NAMES = {
       AH: "Akhlaq", AQ: "Aqidah", AR: "Bahasa Arab", ASH: "Ash-Sharf",
       BE: "Bahasa Inggris", BI: "Bahasa Indonesia", BO: "Biologi / IPA",
@@ -622,8 +633,75 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
     let workbook = null;
     let currentStudents = [];
     let currentSubjects = [];
-    let currentLogoSrc = "1001351424.png";
+    let currentLogoSrc = "./logo.png";
     let currentTtdSrc = "";
+    let deferredPrompt = null;
+
+    // PWA Install Prompt
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').style.display = 'inline-flex';
+    });
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').style.display = 'none';
+    }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Simpan & muat preferensi lokal
+    function savePrefs() {
+      try {
+        const data = {
+          paperSize: document.getElementById('paperSize').value,
+          jenjang: document.getElementById('jenjangInput').value,
+          semester: document.getElementById('semesterInput').value,
+          wali: document.getElementById('waliInput').value,
+          tgl: document.getElementById('tglInput').value,
+          sakit: document.getElementById('sakitInput').value,
+          izin: document.getElementById('izinInput').value,
+          alpa: document.getElementById('alpaInput').value,
+          prestasi: document.getElementById('prestasiInput').value,
+          arabQuote: document.getElementById('arabQuoteInput').value,
+          nasehat: document.getElementById('nasehatInput').value,
+          ttd: currentTtdSrc || ''
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.paperSize) document.getElementById('paperSize').value = d.paperSize;
+        if (d.jenjang) document.getElementById('jenjangInput').value = d.jenjang;
+        if (d.semester) document.getElementById('semesterInput').value = d.semester;
+        if (d.wali) document.getElementById('waliInput').value = d.wali;
+        if (d.tgl) document.getElementById('tglInput').value = d.tgl;
+        if (d.sakit) document.getElementById('sakitInput').value = d.sakit;
+        if (d.izin) document.getElementById('izinInput').value = d.izin;
+        if (d.alpa) document.getElementById('alpaInput').value = d.alpa;
+        if (d.prestasi) document.getElementById('prestasiInput').value = d.prestasi;
+        if (d.arabQuote) document.getElementById('arabQuoteInput').value = d.arabQuote;
+        if (d.nasehat) document.getElementById('nasehatInput').value = d.nasehat;
+        if (d.ttd) currentTtdSrc = d.ttd;
+        applyPaperSize();
+      } catch (_) {}
+    }
+
+    function resetPrefs() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
 
     document.getElementById('excelInput').addEventListener('change', function(e) {
       const file = e.target.files[0];
@@ -663,7 +741,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
       const ws = workbook.Sheets[foundName];
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
       let count = 0;
-      rows.forEach((row) => {
+      rows.forEach(row => {
         const c0 = String(row[0] || '').trim();
         const c1 = String(row[1] || '').trim();
         const c2 = String(row[2] || '').trim();
@@ -693,7 +771,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
       }
       const ws = workbook.Sheets[foundName];
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-      rows.forEach((row) => {
+      rows.forEach(row => {
         for (let i = 0; i < row.length; i++) {
           const val = String(row[i] || '').trim();
           const up = val.toUpperCase();
@@ -722,6 +800,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
       if (val && val !== '__CUSTOM__') input.value = val;
       else if (val === '__CUSTOM__') input.focus();
       renderReport();
+      savePrefs();
     }
 
     document.getElementById('logoInput').addEventListener('change', function(e) {
@@ -736,7 +815,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = evt => { currentTtdSrc = evt.target.result; renderReport(); };
+      reader.onload = evt => { currentTtdSrc = evt.target.result; renderReport(); savePrefs(); };
       reader.readAsDataURL(file);
     });
 
@@ -813,22 +892,18 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
       }
 
       const badgeAbsen = document.getElementById('badgeAbsen');
-      if (sakitIdx !== -1 || izinIdx !== -1 || alpaIdx !== -1) {
-        badgeAbsen.textContent = 'Absensi (S/I/A): Dari Excel';
-        badgeAbsen.className = 'badge ok';
-      } else {
-        badgeAbsen.textContent = 'Absensi (S/I/A): Manual / Custom';
-        badgeAbsen.className = 'badge';
-      }
+      badgeAbsen.textContent = (sakitIdx !== -1 || izinIdx !== -1 || alpaIdx !== -1)
+        ? 'Absensi (S/I/A): Dari Excel' : 'Absensi (S/I/A): Manual / Custom';
+      badgeAbsen.className = (sakitIdx !== -1 || izinIdx !== -1 || alpaIdx !== -1) ? 'badge ok' : 'badge';
 
       const badgeNasehat = document.getElementById('badgeNasehat');
-      if (nasehatIdx !== -1) {
-        badgeNasehat.textContent = 'Nasehat: Dari kolom Excel';
-        badgeNasehat.className = 'badge ok';
-      } else {
-        badgeNasehat.textContent = 'Nasehat: Default editor';
-        badgeNasehat.className = 'badge';
-      }
+      badgeNasehat.textContent = nasehatIdx !== -1 ? 'Nasehat: Dari kolom Excel' : 'Nasehat: Default editor';
+      badgeNasehat.className = nasehatIdx !== -1 ? 'badge ok' : 'badge';
+
+      const badgeMapel = document.getElementById('badgeMapelCount');
+      badgeMapel.style.display = 'inline-block';
+      badgeMapel.textContent = `Mapel: ${currentSubjects.length} baris`;
+      badgeMapel.className = currentSubjects.length > 22 ? 'badge warn' : 'badge ok';
 
       currentStudents = [];
       for (let r = headerRowIdx + 1; r < rows.length; r++) {
@@ -856,7 +931,6 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
         });
       }
 
-      // Hitung rata-rata kelas per mata pelajaran
       currentSubjects.forEach(s => {
         const nums = currentStudents
           .map(st => parseFloat(st.scores[s.code]))
@@ -906,15 +980,16 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
     }
 
     function buildStudentBundleHtml(st, subjects, cfg, bundleIdx, totalBundle) {
+      const compactPad = subjects.length > 18 ? 'style="padding:0.45mm 1.3mm;"' : '';
       const rowsHtml = subjects.map((s, i) => {
         const val = st.scores[s.code] ?? '-';
         const avgClass = s.classAvg ?? '-';
         return `
           <tr>
-            <td class="text-center">${i + 1}</td>
-            <td>${s.name} <span style="color:#64748b;">(${s.code})</span></td>
-            <td class="text-center"><strong>${val}</strong></td>
-            <td class="text-center">${avgClass}</td>
+            <td class="text-center" ${compactPad}>${i + 1}</td>
+            <td ${compactPad}>${s.name} <span style="color:#64748b;">(${s.code})</span></td>
+            <td class="text-center" ${compactPad}><strong>${val}</strong></td>
+            <td class="text-center" ${compactPad}>${avgClass}</td>
           </tr>
         `;
       }).join('');
@@ -930,7 +1005,6 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
         <div class="student-bundle">
           <div class="sheet-label">[${bundleIdx + 1}/${totalBundle}] ${st.nama} — Sisi Depan (Kiri: Hal. 4 Cover Belakang | Kanan: Hal. 1 Cover Depan)</div>
           <div class="spread-sheet">
-            <!-- HALAMAN 4: COVER BELAKANG -->
             <div class="page-half">
               <div class="frame-box cover-back">
                 <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
@@ -950,7 +1024,6 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
               </div>
             </div>
 
-            <!-- HALAMAN 1: COVER DEPAN -->
             <div class="page-half">
               <div class="frame-box cover-front">
                 <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
@@ -979,7 +1052,6 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
 
           <div class="sheet-label">[${bundleIdx + 1}/${totalBundle}] ${st.nama} — Sisi Belakang (Kiri: Hal. 2 Nasehat Wali Kelas | Kanan: Hal. 3 Nilai & Catatan)</div>
           <div class="spread-sheet">
-            <!-- HALAMAN 2: NASEHAT WALI KELAS & KALIGRAFI -->
             <div class="page-half">
               <div class="frame-box nasehat-page">
                 <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
@@ -998,7 +1070,6 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
               </div>
             </div>
 
-            <!-- HALAMAN 3: NILAI, RATA-RATA KELAS & CATATAN -->
             <div class="page-half">
               <div class="frame-box" style="padding:4mm 5mm;">
                 <div class="kop-mini">
@@ -1147,6 +1218,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
       document.body.removeChild(a);
     }
 
+    loadPrefs();
     renderReport();
   </script>
 </body>
