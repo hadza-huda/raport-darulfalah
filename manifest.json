@@ -1,0 +1,25 @@
+{
+  "name": "Raport Lipat Darul Falah",
+  "short_name": "Raport DF",
+  "description": "Generator Raport Lipat 4 Halaman A4/F4 Landscape Ma'had Al Islam Darul Falah",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f4f6f5",
+  "theme_color": "#0f5132",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
