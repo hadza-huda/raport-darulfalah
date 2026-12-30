@@ -23,6 +23,7 @@
       --bg: #eef2f6;
       --paper-w: 297mm;
       --paper-h: 210mm;
+      --mobile-scale: 0.56;
     }
 
     * { box-sizing: border-box; }
@@ -31,6 +32,7 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--bg);
       color: var(--ink);
+      overflow-x: hidden;
     }
 
     /* Panel Kontrol Atas */
@@ -99,6 +101,38 @@
     .btn-soft { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
     .btn-soft:hover { background: rgba(255,255,255,0.28); }
 
+    /* Switcher Halaman Mode HP */
+    .mobile-page-bar {
+      display: none;
+      max-width: 1140px;
+      margin: 10px auto 0;
+      padding: 0 10px;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .mobile-page-bar .bar-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .page-tab {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .page-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     /* Status Badge */
     .status-bar {
       max-width: 1140px;
@@ -164,6 +198,7 @@
       flex-direction: column;
       align-items: center;
       gap: 18px;
+      width: 100%;
     }
     .sheet-label {
       font-size: 11.5px;
@@ -172,6 +207,7 @@
       text-transform: uppercase;
       letter-spacing: 0.7px;
       margin-bottom: -12px;
+      text-align: center;
     }
 
     /* Kertas Landscape 2 Halaman Berdampingan */
@@ -251,10 +287,7 @@
       padding-bottom: 3mm;
       width: 92%;
     }
-    .cover-header-lines .main-inst {
-      font-size: 11.2pt;
-      color: var(--primary);
-    }
+    .cover-header-lines .main-inst { font-size: 11.2pt; color: var(--primary); }
     .cover-logo-wrap {
       position: relative;
       display: flex;
@@ -266,12 +299,7 @@
       border: 2px solid var(--gold);
       box-shadow: inset 0 0 0 3px #fff, 0 0 0 1.5px var(--primary);
     }
-    .cover-logo {
-      width: 38mm;
-      height: 38mm;
-      object-fit: contain;
-      display: block;
-    }
+    .cover-logo { width: 38mm; height: 38mm; object-fit: contain; display: block; }
     .cover-student-card {
       width: 92%;
       border: 1.5px solid var(--primary);
@@ -298,25 +326,12 @@
       margin-bottom: 3.5mm;
     }
     .cover-field-val:last-child { margin-bottom: 0; }
-    .cover-arab-bottom {
-      font-family: 'Amiri', serif;
-      font-size: 15pt;
-      color: var(--primary);
-    }
+    .cover-arab-bottom { font-family: 'Amiri', serif; font-size: 15pt; color: var(--primary); }
 
     /* --- HALAMAN 2: NASEHAT WALI KELAS & KALIGRAFI --- */
     .nasehat-page { justify-content: space-between; }
-    .nasehat-header {
-      text-align: center;
-      border-bottom: 1.5px solid var(--gold);
-      padding-bottom: 2.5mm;
-    }
-    .caligraphy-bismillah {
-      font-family: 'Amiri', serif;
-      font-size: 21pt;
-      color: var(--primary);
-      line-height: 1.35;
-    }
+    .nasehat-header { text-align: center; border-bottom: 1.5px solid var(--gold); padding-bottom: 2.5mm; }
+    .caligraphy-bismillah { font-family: 'Amiri', serif; font-size: 21pt; color: var(--primary); line-height: 1.35; }
     .caligraphy-quote {
       font-family: 'Amiri', serif;
       font-size: 15.5pt;
@@ -340,50 +355,17 @@
       text-transform: uppercase;
       margin-top: 1.5mm;
     }
-    .nasehat-body {
-      font-size: 9.8pt;
-      line-height: 1.72;
-      text-align: justify;
-      white-space: pre-line;
-      flex: 1;
-      padding: 2.5mm 1mm;
-    }
-    .nasehat-sign {
-      text-align: right;
-      font-size: 9.2pt;
-      padding-right: 4mm;
-    }
-    .ttd-box {
-      height: 13mm;
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
-    }
-    .ttd-box-center {
-      height: 11mm;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .ttd-img {
-      max-height: 12mm;
-      max-width: 36mm;
-      object-fit: contain;
-    }
+    .nasehat-body { font-size: 9.8pt; line-height: 1.72; text-align: justify; white-space: pre-line; flex: 1; padding: 2.5mm 1mm; }
+    .nasehat-sign { text-align: right; font-size: 9.2pt; padding-right: 4mm; }
+    .ttd-box { height: 13mm; display: flex; align-items: flex-end; justify-content: flex-end; }
+    .ttd-box-center { height: 11mm; display: flex; align-items: flex-end; justify-content: center; }
+    .ttd-img { max-height: 12mm; max-width: 36mm; object-fit: contain; }
 
     /* --- HALAMAN 3: NILAI --- */
-    .kop-mini {
-      display: flex;
-      align-items: center;
-      gap: 3mm;
-      border-bottom: 2px solid var(--primary);
-      padding-bottom: 1.8mm;
-      margin-bottom: 2mm;
-    }
+    .kop-mini { display: flex; align-items: center; gap: 3mm; border-bottom: 2px solid var(--primary); padding-bottom: 1.8mm; margin-bottom: 2mm; }
     .kop-mini img { width: 11mm; height: 11mm; object-fit: contain; }
     .kop-mini-title { font-size: 8.8pt; font-weight: 700; color: var(--primary); line-height: 1.25; }
     .kop-mini-sub { font-size: 7.1pt; color: var(--muted); }
-
     .identitas-strip {
       display: grid;
       grid-template-columns: 1.4fr 1fr;
@@ -395,102 +377,65 @@
       margin-bottom: 2mm;
       border-radius: 3px;
     }
-
-    .nilai-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 7.2pt;
-      margin-bottom: 1.8mm;
-    }
-    .nilai-table th, .nilai-table td {
-      border: 1px solid #334155;
-      padding: 0.75mm 1.5mm;
-    }
-    .nilai-table th {
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      text-align: center;
-    }
+    .nilai-table { width: 100%; border-collapse: collapse; font-size: 7.2pt; margin-bottom: 1.8mm; }
+    .nilai-table th, .nilai-table td { border: 1px solid #334155; padding: 0.75mm 1.5mm; }
+    .nilai-table th { background: var(--primary); color: #fff; font-weight: 700; text-align: center; }
     .nilai-table tr:nth-child(even) td { background: #f8fafc; }
-    .nilai-table tr.summary-row td {
-      background: var(--primary-soft);
-      font-weight: 700;
-    }
+    .nilai-table tr.summary-row td { background: var(--primary-soft); font-weight: 700; }
     .text-center { text-align: center; }
     .text-right { text-align: right; }
-
-    .catatan-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 2mm;
-      font-size: 7pt;
-      margin-bottom: 1.6mm;
-    }
-    .catatan-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 7pt;
-    }
-    .catatan-table th, .catatan-table td {
-      border: 1px solid #334155;
-      padding: 0.75mm 1.5mm;
-      vertical-align: top;
-    }
-    .catatan-table th {
-      background: #e2e8f0;
-      text-align: left;
-      font-weight: 700;
-    }
-
-    .ttd-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      text-align: center;
-      font-size: 7.4pt;
-      margin-top: auto;
-      padding-top: 1.5mm;
-    }
+    .catatan-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2mm; font-size: 7pt; margin-bottom: 1.6mm; }
+    .catatan-table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+    .catatan-table th, .catatan-table td { border: 1px solid #334155; padding: 0.75mm 1.5mm; vertical-align: top; }
+    .catatan-table th { background: #e2e8f0; text-align: left; font-weight: 700; }
+    .ttd-row { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 7.4pt; margin-top: auto; padding-top: 1.5mm; }
 
     /* --- HALAMAN 4: COVER BELAKANG --- */
-    .cover-back {
-      text-align: center;
-      justify-content: center;
-      align-items: center;
-      gap: 6mm;
-    }
-    .back-doa {
-      font-family: 'Amiri', serif;
-      font-size: 16pt;
-      color: var(--primary);
-      line-height: 1.9;
-      direction: rtl;
-    }
-    .back-address {
-      font-size: 8.8pt;
-      color: #334155;
-      line-height: 1.65;
-      border-top: 1.5px solid var(--gold);
-      padding-top: 4mm;
-      width: 85%;
+    .cover-back { text-align: center; justify-content: center; align-items: center; gap: 6mm; }
+    .back-doa { font-family: 'Amiri', serif; font-size: 16pt; color: var(--primary); line-height: 1.9; direction: rtl; }
+    .back-address { font-size: 8.8pt; color: #334155; line-height: 1.65; border-top: 1.5px solid var(--gold); padding-top: 4mm; width: 85%; }
+
+    /* Mode HP (<= 768px): 1 halaman per tampilan atau semua */
+    @media (max-width: 768px) {
+      .toolbar { padding: 10px 12px; }
+      .ctrl-group input[type="file"] { max-width: 120px; }
+      .mobile-page-bar { display: flex; }
+
+      body.mobile-single-mode .spread-sheet {
+        width: var(--paper-h);
+        height: var(--paper-h);
+        grid-template-columns: 1fr;
+        transform: scale(0.86);
+        transform-origin: top center;
+        margin-bottom: -24mm;
+      }
+      body.mobile-single-mode .spread-sheet::after { display: none; }
+      body.mobile-single-mode .page-half { display: none; }
+      body.mobile-single-mode .page-half.mobile-active { display: flex; }
+
+      body.mobile-all-mode .spread-sheet {
+        transform: scale(0.29);
+        transform-origin: top center;
+        margin-bottom: -146mm;
+      }
     }
 
-    @page {
-      size: landscape;
-      margin: 0;
-    }
+    @page { size: landscape; margin: 0; }
     @media print {
-      body { background: #fff; }
-      .toolbar, .editor-panel, .status-bar, .sheet-label { display: none !important; }
+      body { background: #fff; transform: none !important; }
+      .toolbar, .editor-panel, .status-bar, .mobile-page-bar, .sheet-label { display: none !important; }
       #previewArea { padding: 0; gap: 0; }
       .student-bundle { gap: 0; }
       .spread-sheet {
         box-shadow: none;
-        margin: 0;
-        width: var(--paper-w);
-        height: var(--paper-h);
+        margin: 0 !important;
+        transform: none !important;
+        width: var(--paper-w) !important;
+        height: var(--paper-h) !important;
+        grid-template-columns: 1fr 1fr !important;
       }
-      .spread-sheet::after { border-left: 0.5pt dotted #cbd5e1; }
+      .spread-sheet::after { display: block !important; border-left: 0.5pt dotted #cbd5e1; }
+      .page-half { display: flex !important; }
     }
   </style>
 </head>
@@ -552,6 +497,16 @@
       <button class="btn btn-blue" onclick="exportToWord()">📄 Ekspor MS Word</button>
       <button class="btn btn-soft" onclick="resetPrefs()">↺ Reset Setelan</button>
     </div>
+  </div>
+
+  <!-- SWITCHER PREVIEW MODE HP -->
+  <div class="mobile-page-bar" id="mobilePageBar">
+    <span class="bar-title">Tampilan HP:</span>
+    <button type="button" class="page-tab active" data-page="1" onclick="setMobilePage('1')">Hal. 1 Cover</button>
+    <button type="button" class="page-tab" data-page="2" onclick="setMobilePage('2')">Hal. 2 Nasehat</button>
+    <button type="button" class="page-tab" data-page="3" onclick="setMobilePage('3')">Hal. 3 Nilai</button>
+    <button type="button" class="page-tab" data-page="4" onclick="setMobilePage('4')">Hal. 4 Belakang</button>
+    <button type="button" class="page-tab" data-page="all" onclick="setMobilePage('all')">Semua (1 Layar)</button>
   </div>
 
   <!-- STATUS DETEKSI SHEET & KOLOM -->
@@ -636,6 +591,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
     let currentLogoSrc = "./logo.png";
     let currentTtdSrc = "";
     let deferredPrompt = null;
+    let mobilePageView = '1'; // '1' | '2' | '3' | '4' | 'all'
 
     // PWA Install Prompt
     window.addEventListener('beforeinstallprompt', e => {
@@ -656,7 +612,33 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
       });
     }
 
-    // Simpan & muat preferensi lokal
+    function setMobilePage(page) {
+      mobilePageView = page;
+      document.querySelectorAll('.page-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === page);
+      });
+      applyMobileModeClasses();
+    }
+
+    function applyMobileModeClasses() {
+      const isMobile = window.innerWidth <= 768;
+      document.body.classList.remove('mobile-single-mode', 'mobile-all-mode');
+      if (!isMobile) {
+        document.querySelectorAll('.page-half').forEach(el => el.classList.remove('mobile-active'));
+        return;
+      }
+      if (mobilePageView === 'all') {
+        document.body.classList.add('mobile-all-mode');
+        document.querySelectorAll('.page-half').forEach(el => el.classList.remove('mobile-active'));
+      } else {
+        document.body.classList.add('mobile-single-mode');
+        document.querySelectorAll('.page-half').forEach(el => {
+          el.classList.toggle('mobile-active', el.dataset.page === mobilePageView);
+        });
+      }
+    }
+    window.addEventListener('resize', applyMobileModeClasses);
+
     function savePrefs() {
       try {
         const data = {
@@ -1003,9 +985,9 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
 
       return `
         <div class="student-bundle">
-          <div class="sheet-label">[${bundleIdx + 1}/${totalBundle}] ${st.nama} — Sisi Depan (Kiri: Hal. 4 Cover Belakang | Kanan: Hal. 1 Cover Depan)</div>
+          <div class="sheet-label">[${bundleIdx + 1}/${totalBundle}] ${st.nama} — Lembar 1 (Hal. 4 & Hal. 1)</div>
           <div class="spread-sheet">
-            <div class="page-half">
+            <div class="page-half" data-page="4">
               <div class="frame-box cover-back">
                 <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
                 <img src="${currentLogoSrc}" class="cover-logo" style="width:26mm;height:26mm;opacity:0.92;" alt="Logo">
@@ -1024,7 +1006,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
               </div>
             </div>
 
-            <div class="page-half">
+            <div class="page-half" data-page="1">
               <div class="frame-box cover-front">
                 <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
                 <div class="cover-header-lines">
@@ -1050,9 +1032,9 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
             </div>
           </div>
 
-          <div class="sheet-label">[${bundleIdx + 1}/${totalBundle}] ${st.nama} — Sisi Belakang (Kiri: Hal. 2 Nasehat Wali Kelas | Kanan: Hal. 3 Nilai & Catatan)</div>
+          <div class="sheet-label">[${bundleIdx + 1}/${totalBundle}] ${st.nama} — Lembar 2 (Hal. 2 & Hal. 3)</div>
           <div class="spread-sheet">
-            <div class="page-half">
+            <div class="page-half" data-page="2">
               <div class="frame-box nasehat-page">
                 <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
                 <div class="nasehat-header">
@@ -1070,7 +1052,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
               </div>
             </div>
 
-            <div class="page-half">
+            <div class="page-half" data-page="3">
               <div class="frame-box" style="padding:4mm 5mm;">
                 <div class="kop-mini">
                   <img src="${currentLogoSrc}" alt="Logo">
@@ -1178,6 +1160,8 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
       document.getElementById('previewArea').innerHTML = selected
         .map((st, idx) => buildStudentBundleHtml(st, subjects, cfg, idx, selected.length))
         .join('');
+
+      applyMobileModeClasses();
     }
 
     function exportToWord() {
