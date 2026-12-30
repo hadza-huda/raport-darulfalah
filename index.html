@@ -281,23 +281,29 @@
     .cover-front { text-align: center; justify-content: space-between; align-items: center; padding: 14mm 10mm; }
     .cover-header-lines {
       font-size: 13pt;
-      font-weight: 700;
-      letter-spacing: 1px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
       line-height: 1.6;
       text-transform: uppercase;
       border-bottom: 2.5px solid var(--gold);
       padding-bottom: 4mm;
       width: 92%;
     }
-    .cover-header-lines .main-inst { font-size: 15.5pt; color: var(--primary); }
-    .cover-logo-wrap {
-      padding: 5mm;
-      border-radius: 50%;
-      background: var(--gold-soft);
-      border: 2.5px solid var(--gold);
-      box-shadow: inset 0 0 0 4px #fff, 0 0 0 2px var(--primary);
+    .cover-header-lines .main-inst {
+      font-size: 20pt;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 1px;
+      display: inline-block;
+      margin: 1mm 0;
     }
-    .cover-logo { width: 52mm; height: 52mm; object-fit: contain; display: block; }
+    .cover-logo-wrap {
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    .cover-logo { width: 58mm; height: 58mm; object-fit: contain; display: block; }
     .cover-student-card {
       width: 90%;
       border: 2px solid var(--primary);
@@ -315,8 +321,8 @@
       margin-bottom: 1.2mm;
     }
     .cover-field-val {
-      font-family: 'Playfair Display', serif;
-      font-size: 18pt;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 19pt;
       font-weight: 700;
       border-bottom: 1.8px solid var(--gold);
       padding-bottom: 2mm;
