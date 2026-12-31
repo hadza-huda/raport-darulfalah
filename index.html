@@ -368,7 +368,7 @@
     .ttd-box-center { height: 15mm; display: flex; align-items: flex-end; justify-content: center; }
     .ttd-img { max-height: 14mm; max-width: 44mm; object-fit: contain; }
 
-    /* HALAMAN 3: NILAI (Kompak & Tanpa Kop Mini) */
+    /* HALAMAN 3: NILAI (Format Raport Asli) */
     .identitas-strip {
       display: grid;
       grid-template-columns: 1.4fr 1fr;
@@ -384,13 +384,50 @@
     .nilai-table th, .nilai-table td { border: 1px solid #334155; padding: 1.05mm 2mm; line-height: 1.25; }
     .nilai-table th { background: var(--primary); color: #fff; font-weight: 700; text-align: center; }
     .nilai-table tr:nth-child(even) td { background: #f8fafc; }
-    .nilai-table tr.summary-row td { background: var(--primary-soft); font-weight: 700; }
+    .nilai-table tr.summary-row td { background: #fff; font-weight: 500; }
     .text-center { text-align: center; }
     .text-right { text-align: right; }
-    .catatan-grid { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 3mm; font-size: 8.6pt; margin-bottom: 2.5mm; }
-    .catatan-table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
-    .catatan-table th, .catatan-table td { border: 1px solid #334155; padding: 1.05mm 2mm; vertical-align: middle; line-height: 1.25; }
-    .catatan-table th { background: #e2e8f0; text-align: left; font-weight: 700; }
+
+    /* Grid 3 kolom seperti raport asli */
+    .rekap-3col {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.8pt;
+      margin-top: -2.6mm;
+      margin-bottom: 2.5mm;
+    }
+    .rekap-3col td {
+      border: 1px solid #334155;
+      padding: 1.3mm 2mm;
+      text-align: center;
+      vertical-align: top;
+      width: 33.33%;
+      line-height: 1.35;
+    }
+    .rekap-3col u {
+      display: inline-block;
+      margin-bottom: 0.5mm;
+      font-weight: 600;
+    }
+
+    .tahfidh-title {
+      font-size: 9pt;
+      font-weight: 600;
+      margin: 1mm 0 1mm 1mm;
+      color: var(--ink);
+    }
+    .tahfidh-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.8pt;
+      margin-bottom: 2.5mm;
+    }
+    .tahfidh-table td {
+      border: 1px solid #334155;
+      padding: 1.2mm 2.2mm;
+      line-height: 1.3;
+    }
+
     .ttd-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -550,26 +587,39 @@
       <input type="text" id="tglInput" value="Sragen, 25 Dzulhijjah 1443 H" oninput="renderReport(); savePrefs();">
     </div>
     <div>
-      <label>Absensi: Sakit / Izin / Alpa (Jika kosong di Excel)</label>
+      <label>Kelakuan / Kerajinan / Kedisiplinan</label>
       <div style="display:flex;gap:4px;">
-        <input type="text" id="sakitInput" value="-" placeholder="S" oninput="renderReport(); savePrefs();">
-        <input type="text" id="izinInput" value="-" placeholder="I" oninput="renderReport(); savePrefs();">
-        <input type="text" id="alpaInput" value="-" placeholder="A" oninput="renderReport(); savePrefs();">
+        <input type="text" id="kelakuanInput" value="B" placeholder="Kelakuan" oninput="renderReport(); savePrefs();">
+        <input type="text" id="kerajinanInput" value="B" placeholder="Kerajinan" oninput="renderReport(); savePrefs();">
+        <input type="text" id="kedisiplinanInput" value="B" placeholder="Disiplin" oninput="renderReport(); savePrefs();">
       </div>
     </div>
     <div>
-      <label>Ibadah: Terlambat / Tidak Jamaah</label>
+      <label>Keaktifan Shalat Jama'ah: Terlambat / Tdk Jamaah</label>
       <div style="display:flex;gap:4px;">
-        <input type="text" id="terlambatInput" value="-" placeholder="Terlambat" oninput="renderReport(); savePrefs();">
+        <input type="text" id="terlambatInput" value="0" placeholder="Terlambat" oninput="renderReport(); savePrefs();">
         <input type="text" id="tidakJamaahInput" value="-" placeholder="Tdk Jamaah" oninput="renderReport(); savePrefs();">
       </div>
     </div>
     <div>
-      <label>Hafalan: Tahfidh Qur'an (TQ) / Hadits (TH)</label>
+      <label>Tahfidh 3x Sepekan (1 Semester)</label>
+      <input type="text" id="tahfidhSepekanInput" value="-" placeholder="Contoh: 17x selama 1 semester" oninput="renderReport(); savePrefs();">
+    </div>
+    <div>
+      <label>Absensi Sekolah: Sakit / Izin / Alpa</label>
       <div style="display:flex;gap:4px;">
-        <input type="text" id="hafalanTqInput" value="-" placeholder="TQ" oninput="renderReport(); savePrefs();">
-        <input type="text" id="hafalanThInput" value="-" placeholder="TH" oninput="renderReport(); savePrefs();">
+        <input type="text" id="sakitInput" value="0" placeholder="S" oninput="renderReport(); savePrefs();">
+        <input type="text" id="izinInput" value="0" placeholder="I" oninput="renderReport(); savePrefs();">
+        <input type="text" id="alpaInput" value="0" placeholder="A" oninput="renderReport(); savePrefs();">
       </div>
+    </div>
+    <div>
+      <label>Ket. Tes Tahfidh Qur'an (TQ)</label>
+      <input type="text" id="ketTqInput" value="1 JUZ (30)" placeholder="Misal: 1 JUZ (30)" oninput="renderReport(); savePrefs();">
+    </div>
+    <div>
+      <label>Ket. Tes Tahfidh Hadits (TH)</label>
+      <input type="text" id="ketThInput" value="21 HADITS" placeholder="Misal: 21 HADITS" oninput="renderReport(); savePrefs();">
     </div>
     <div class="col-span-2">
       <label>Kaligrafi Arab (Hal. 2)</label>
@@ -587,7 +637,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
   <div id="previewArea"></div>
 
   <script>
-    const STORAGE_KEY = 'raport_df_prefs_v4';
+    const STORAGE_KEY = 'raport_df_prefs_v5';
     const DEFAULT_MAPEL_NAMES = {
       AH: "Akhlaq", AQ: "Aqidah", AR: "Bahasa Arab", ASH: "Ash-Sharf",
       BE: "Bahasa Inggris", BI: "Bahasa Indonesia", BO: "Biologi / IPA",
@@ -667,13 +717,17 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
           semester: document.getElementById('semesterInput').value,
           wali: document.getElementById('waliInput').value,
           tgl: document.getElementById('tglInput').value,
+          kelakuan: document.getElementById('kelakuanInput').value,
+          kerajinan: document.getElementById('kerajinanInput').value,
+          kedisiplinan: document.getElementById('kedisiplinanInput').value,
+          terlambat: document.getElementById('terlambatInput').value,
+          tidakJamaah: document.getElementById('tidakJamaahInput').value,
+          tahfidhSepekan: document.getElementById('tahfidhSepekanInput').value,
           sakit: document.getElementById('sakitInput').value,
           izin: document.getElementById('izinInput').value,
           alpa: document.getElementById('alpaInput').value,
-          terlambat: document.getElementById('terlambatInput').value,
-          tidakJamaah: document.getElementById('tidakJamaahInput').value,
-          hafalanTq: document.getElementById('hafalanTqInput').value,
-          hafalanTh: document.getElementById('hafalanThInput').value,
+          ketTq: document.getElementById('ketTqInput').value,
+          ketTh: document.getElementById('ketThInput').value,
           arabQuote: document.getElementById('arabQuoteInput').value,
           nasehat: document.getElementById('nasehatInput').value,
           ttd: currentTtdSrc || ''
@@ -691,13 +745,17 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
         if (d.semester) document.getElementById('semesterInput').value = d.semester;
         if (d.wali) document.getElementById('waliInput').value = d.wali;
         if (d.tgl) document.getElementById('tglInput').value = d.tgl;
+        if (d.kelakuan) document.getElementById('kelakuanInput').value = d.kelakuan;
+        if (d.kerajinan) document.getElementById('kerajinanInput').value = d.kerajinan;
+        if (d.kedisiplinan) document.getElementById('kedisiplinanInput').value = d.kedisiplinan;
+        if (d.terlambat) document.getElementById('terlambatInput').value = d.terlambat;
+        if (d.tidakJamaah) document.getElementById('tidakJamaahInput').value = d.tidakJamaah;
+        if (d.tahfidhSepekan) document.getElementById('tahfidhSepekanInput').value = d.tahfidhSepekan;
         if (d.sakit) document.getElementById('sakitInput').value = d.sakit;
         if (d.izin) document.getElementById('izinInput').value = d.izin;
         if (d.alpa) document.getElementById('alpaInput').value = d.alpa;
-        if (d.terlambat) document.getElementById('terlambatInput').value = d.terlambat;
-        if (d.tidakJamaah) document.getElementById('tidakJamaahInput').value = d.tidakJamaah;
-        if (d.hafalanTq) document.getElementById('hafalanTqInput').value = d.hafalanTq;
-        if (d.hafalanTh) document.getElementById('hafalanThInput').value = d.hafalanTh;
+        if (d.ketTq) document.getElementById('ketTqInput').value = d.ketTq;
+        if (d.ketTh) document.getElementById('ketThInput').value = d.ketTh;
         if (d.arabQuote) document.getElementById('arabQuoteInput').value = d.arabQuote;
         if (d.nasehat) document.getElementById('nasehatInput').value = d.nasehat;
         if (d.ttd) currentTtdSrc = d.ttd;
@@ -849,14 +907,12 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
         (upperName.includes('MA') || upperName.includes('ALIYAH')) ? 'TINGKAT ALIYAH / ULYA' :
         'TINGKAT TSANAWI / WUSHTHO';
 
-      // Cari baris label (yang berisi NAMA SANTRI)
       let labelRowIdx = -1;
       for (let i = 0; i < Math.min(10, rows.length); i++) {
         if (rows[i].join(' ').toUpperCase().includes('NAMA SANTRI')) { labelRowIdx = i; break; }
       }
       if (labelRowIdx === -1) labelRowIdx = 1;
 
-      // Deteksi otomatis baris kode mapel (baris dengan kode 2-3 huruf terbanyak, bukan angka)
       let headerRowIdx = labelRowIdx;
       let bestScore = -1;
       for (let r = 0; r < Math.min(labelRowIdx + 3, rows.length); r++) {
@@ -886,8 +942,18 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
 
         if (top.includes('JML') || bot === 'JML' || combined.includes('JUMLAH')) { jmlIdx = c; continue; }
         if (top.includes('RATA') || bot.includes('RATA')) { avgIdx = c; continue; }
-        if (top === 'RK' || top === 'RNK' || top.includes('RKNG') || top.includes('RANK') ||
-            bot === 'RK' || bot === 'RNK' || bot.includes('RANK')) { rkIdx = c; continue; }
+        if (
+          combined.includes('RANGKING') ||
+          combined.includes('RANKING') ||
+          combined.includes('RANK') ||
+          combined.includes('RKNG') ||
+          combined.includes('RNGK') ||
+          top === 'RK' || top === 'RNK' ||
+          bot === 'RK' || bot === 'RNK'
+        ) {
+          rkIdx = c;
+          continue;
+        }
         if (combined.includes('SAKIT') || top === 'S' || bot === 'S') { sakitIdx = c; continue; }
         if (combined.includes('IZIN') || combined.includes('IJIN') || top === 'I' || bot === 'I') { izinIdx = c; continue; }
         if (combined.includes('ALPA') || combined.includes('ALPHA') || combined.includes('TANPA KET') || top === 'A' || bot === 'A') { alpaIdx = c; continue; }
@@ -897,7 +963,6 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
 
         const rawCode = String(codeRow[c] || '').trim() || String(labelRow[c] || '').trim();
         if (!rawCode) continue;
-        // Lewati jika isinya murni angka agar data nilai tidak dianggap sebagai nama mapel
         if (/^\d+(\.\d+)?$/.test(rawCode)) continue;
 
         if (jmlIdx === -1 && sakitIdx === -1 && izinIdx === -1 && alpaIdx === -1 && nasehatIdx === -1) {
@@ -906,6 +971,13 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
             ? mapelDict[upperCode]
             : (mapelDict[upperCode] || rawCode);
           currentSubjects.push({ col: c, code: rawCode, name: mappedName });
+        }
+      }
+
+      if (rkIdx === -1 && avgIdx !== -1 && avgIdx + 1 < maxCols) {
+        const nextIdx = avgIdx + 1;
+        if (nextIdx !== sakitIdx && nextIdx !== izinIdx && nextIdx !== alpaIdx && nextIdx !== nasehatIdx) {
+          rkIdx = nextIdx;
         }
       }
 
@@ -968,8 +1040,8 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
       if (currentStudents.length === 0) {
         return [{
           nis: "4602", nama: "ABRAHAM ALEX PRATAMA", kelas: "1A",
-          scores: { Ah: 80, Aq: 77, Fq: 77, Nw: 85, Sf: 84, Qr: 75, TH: 80, TQ: 82 },
-          jml: "640", rata: "80.00", rkng: "2",
+          scores: { Ah: 80, Aq: 77, Fq: 77, Nw: 85, Sf: 84, Qr: 75, TH: 70, TQ: 70 },
+          jml: "1665", rata: "72.4", rkng: "3",
           sakit: null, izin: null, alpa: null, terlambat: null, tidakJamaah: null, nasehat: null
         }];
       }
@@ -1038,7 +1110,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
                     <div class="cover-field-label">Nama Santri</div>
                     <div class="cover-field-val">${st.nama}</div>
                     <div class="cover-field-label">Nomor Induk / Kelas</div>
-                    <div class="cover-field-val">${st.nis}  •  Kelas ${st.kelas}</div>
+                    <div class="cover-field-val">${st.nis} &nbsp;•&nbsp; Kelas ${st.kelas}</div>
                   </div>
                   <div class="cover-bottom-note">DOCUMEN SALINAN RAPORT MA'HAD AL ISLAM DARUL FALAH</div>
                 </div>
@@ -1067,7 +1139,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
               </div>
             </div>
 
-            <!-- HALAMAN 3: NILAI & CATATAN (Tanpa Kop Mini) -->
+            <!-- HALAMAN 3: NILAI & CATATAN (Format Raport Asli) -->
             <div class="page-card-wrap" data-page="3">
               <div class="page-tag">Halaman 3 — Nilai & Catatan</div>
               <div class="single-page">
@@ -1088,63 +1160,48 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
                     <tbody>
                       ${rowsHtml}
                       <tr class="summary-row">
-                        <td colspan="2" class="text-right">Jumlah Nilai</td>
+                        <td colspan="2" class="text-center"><u>Jumlah Nilai</u></td>
                         <td class="text-center">${st.jml}</td>
-                        <td class="text-center">-</td>
+                        <td rowspan="3"></td>
                       </tr>
                       <tr class="summary-row">
-                        <td colspan="2" class="text-right">Nilai Rata-rata</td>
+                        <td colspan="2" class="text-center"><u>Nilai rata-rata</u></td>
                         <td class="text-center">${st.rata}</td>
-                        <td class="text-center">-</td>
                       </tr>
                       <tr class="summary-row">
-                        <td colspan="2" class="text-right">Rank</td>
-                        <td colspan="2" class="text-center">${st.rkng} dari ${totalSantri} anak</td>
+                        <td colspan="2" class="text-center"><u>Peringkat</u></td>
+                        <td class="text-center">${st.rkng} dari ${totalSantri} anak</td>
                       </tr>
                     </tbody>
                   </table>
-                  <div class="catatan-grid">
-                    <table class="catatan-table">
-                      <thead><tr><th colspan="3">Ibadah & Hafalan</th></tr></thead>
-                      <tbody>
-                        <tr>
-                          <td rowspan="2" width="28%"><strong>Ibadah</strong></td>
-                          <td width="42%">Terlambat</td>
-                          <td width="30%" class="text-center">${finalTerlambat}</td>
-                        </tr>
-                        <tr>
-                          <td>Tidak Jamaah</td>
-                          <td class="text-center">${finalTidakJamaah}</td>
-                        </tr>
-                        <tr>
-                          <td rowspan="2"><strong>Hafalan</strong></td>
-                          <td>Tahfidh Qur'an (TQ)</td>
-                          <td class="text-center">${cfg.hafalanTq}</td>
-                        </tr>
-                        <tr>
-                          <td>Tahfidh Hadits (TH)</td>
-                          <td class="text-center">${cfg.hafalanTh}</td>
-                        </tr>
-                        <tr>
-                          <td rowspan="2"><strong>Tahfidh Akhir</strong></td>
-                          <td>TQ</td>
-                          <td class="text-center"><strong>${tahfidhAkhirTQ}</strong></td>
-                        </tr>
-                        <tr>
-                          <td>TH</td>
-                          <td class="text-center"><strong>${tahfidhAkhirTH}</strong></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                    <table class="catatan-table">
-                      <thead><tr><th colspan="2">Kedisiplinan</th></tr></thead>
-                      <tbody>
-                        <tr><td>Sakit</td><td class="text-center"><strong>${finalSakit}</strong> hari</td></tr>
-                        <tr><td>Izin</td><td class="text-center"><strong>${finalIzin}</strong> hari</td></tr>
-                        <tr><td>Alpa</td><td class="text-center"><strong>${finalAlpa}</strong> hari</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
+
+                  <table class="rekap-3col">
+                    <tr>
+                      <td>Kelakuan: ${cfg.kelakuan}</td>
+                      <td>Kerajinan: ${cfg.kerajinan}</td>
+                      <td>Kedisiplinan: ${cfg.kedisiplinan}</td>
+                    </tr>
+                    <tr>
+                      <td><u>Keaktifan Shalat Jama'ah:</u><br>${finalTerlambat}x terlambat, ${finalTidakJamaah}x tdk jamaah</td>
+                      <td><u>Tahfidh 3x sepekan:</u><br>${cfg.tahfidhSepekan}</td>
+                      <td><u>Absensi sekolah:</u><br>${finalSakit}x sakit, ${finalIzin}x izin, ${finalAlpa}x alpa</td>
+                    </tr>
+                  </table>
+
+                  <div class="tahfidh-title">Catatan Tes Tahfidh Akhir Semester:</div>
+                  <table class="tahfidh-table">
+                    <tr>
+                      <td width="7%" class="text-center">1</td>
+                      <td width="33%"><u>Tes Tahfidh Qur'an</u></td>
+                      <td width="60%">${tahfidhAkhirTQ} : ${cfg.ketTq}</td>
+                    </tr>
+                    <tr>
+                      <td class="text-center">2</td>
+                      <td><u>Tes Tahfidh Hadits</u></td>
+                      <td>${tahfidhAkhirTH} : ${cfg.ketTh}</td>
+                    </tr>
+                  </table>
+
                   <div class="ttd-row">
                     <div>
                       Wali Santri,
@@ -1205,13 +1262,17 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
         semester: document.getElementById('semesterInput').value,
         wali: document.getElementById('waliInput').value,
         tgl: document.getElementById('tglInput').value,
+        kelakuan: document.getElementById('kelakuanInput').value,
+        kerajinan: document.getElementById('kerajinanInput').value,
+        kedisiplinan: document.getElementById('kedisiplinanInput').value,
+        terlambat: document.getElementById('terlambatInput').value,
+        tidakJamaah: document.getElementById('tidakJamaahInput').value,
+        tahfidhSepekan: document.getElementById('tahfidhSepekanInput').value,
         sakit: document.getElementById('sakitInput').value,
         izin: document.getElementById('izinInput').value,
         alpa: document.getElementById('alpaInput').value,
-        terlambat: document.getElementById('terlambatInput').value,
-        tidakJamaah: document.getElementById('tidakJamaahInput').value,
-        hafalanTq: document.getElementById('hafalanTqInput').value,
-        hafalanTh: document.getElementById('hafalanThInput').value,
+        ketTq: document.getElementById('ketTqInput').value,
+        ketTh: document.getElementById('ketThInput').value,
         arabQuote: document.getElementById('arabQuoteInput').value,
         nasehat: document.getElementById('nasehatInput').value
       };
