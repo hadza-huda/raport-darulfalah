@@ -9,6 +9,9 @@
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" href="./logo.png">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Library untuk baca & potong PDF Raport Lama -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -61,6 +64,23 @@
       font-weight: 700;
       flex-shrink: 0;
     }
+    .tab-btn {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: #eab308;
+      color: var(--ink);
+      border-color: #eab308;
+    }
     .ctrl-group {
       display: inline-flex;
       align-items: center;
@@ -96,10 +116,13 @@
       gap: 4px;
       flex-shrink: 0;
       white-space: nowrap;
+      text-decoration: none;
     }
     .btn-gold { background: #eab308; color: var(--ink); }
     .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #0f5132; color: #fff; }
     .btn-soft { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-light { background: #e2e8f0; color: var(--ink); }
 
     /* PANEL PENGATURAN (Collapsible / Buka-Tutup) */
     .settings-drawer {
@@ -218,6 +241,115 @@
     .col-span-2 { grid-column: span 2; }
     @media (max-width: 640px) { .col-span-2 { grid-column: span 1; } }
 
+    /* TAB RAPORT LAMA */
+    #tabOldRaport {
+      display: none;
+      max-width: 1140px;
+      margin: 12px auto 40px;
+      padding: 0 12px;
+    }
+    .old-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      border-top: 3px solid var(--primary);
+    }
+    .old-card h2 {
+      font-size: 15px;
+      margin: 0 0 8px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .old-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 10px;
+      line-height: 1.5;
+    }
+    .drive-frame {
+      width: 100%;
+      height: 320px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .pdf-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+    }
+    .pdf-controls input[type="text"],
+    .pdf-controls select {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .student-chk-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 7px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+    .student-chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 6px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .student-chk-item:hover { background: var(--primary-soft); border-color: #86efac; }
+    .student-chk-item input { margin-top: 2px; }
+    .student-chk-item small { display: block; color: var(--muted); font-size: 10.5px; }
+    #pdfPreviewContainer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .pdf-page-box {
+      background: #fff;
+      padding: 8px;
+      border-radius: 8px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+      max-width: 100%;
+    }
+    .pdf-page-box canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    .pdf-page-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
     /* Area Preview Halaman Terpisah */
     #previewArea {
       display: flex;
@@ -327,12 +459,7 @@
       display: inline-block;
       margin: 1mm 0;
     }
-    .cover-logo-wrap {
-      padding: 0;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-    }
+    .cover-logo-wrap { padding: 0; background: transparent; border: none; box-shadow: none; }
     .cover-logo { width: 58mm; height: 58mm; object-fit: contain; display: block; }
     .cover-student-card {
       width: 90%;
@@ -417,9 +544,6 @@
     .nilai-table tr:nth-child(even) td { background: #f8fafc; }
     .nilai-table tr.summary-row td { background: #fff; font-weight: 500; }
     .text-center { text-align: center; }
-    .text-right { text-align: right; }
-
-    /* Grid 3 kolom seperti raport asli */
     .rekap-3col {
       width: 100%;
       border-collapse: collapse;
@@ -435,30 +559,10 @@
       width: 33.33%;
       line-height: 1.35;
     }
-    .rekap-3col u {
-      display: inline-block;
-      margin-bottom: 0.5mm;
-      font-weight: 600;
-    }
-
-    .tahfidh-title {
-      font-size: 9pt;
-      font-weight: 600;
-      margin: 1mm 0 1mm 1mm;
-      color: var(--ink);
-    }
-    .tahfidh-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 8.8pt;
-      margin-bottom: 2.5mm;
-    }
-    .tahfidh-table td {
-      border: 1px solid #334155;
-      padding: 1.2mm 2.2mm;
-      line-height: 1.3;
-    }
-
+    .rekap-3col u { display: inline-block; margin-bottom: 0.5mm; font-weight: 600; }
+    .tahfidh-title { font-size: 9pt; font-weight: 600; margin: 1mm 0 1mm 1mm; color: var(--ink); }
+    .tahfidh-table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin-bottom: 2.5mm; }
+    .tahfidh-table td { border: 1px solid #334155; padding: 1.2mm 2.2mm; line-height: 1.3; }
     .ttd-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -494,7 +598,7 @@
     @page { margin: 0; }
     @media print {
       body { background: #fff; }
-      .toolbar, .settings-drawer, .preview-filter-bar, .editor-panel, .status-bar, .student-banner, .page-tag { display: none !important; }
+      .toolbar, .settings-drawer, .preview-filter-bar, .editor-panel, .status-bar, .student-banner, .page-tag, #tabOldRaport { display: none !important; }
       #previewArea { padding: 0; gap: 0; }
       .student-bundle, .pages-grid { gap: 0; display: block; }
       .single-page {
@@ -513,166 +617,385 @@
   <div class="toolbar">
     <div class="toolbar-scroll">
       <h1>📘 Raport DF</h1>
-      <button class="btn btn-soft" id="toggleSettingsBtn" onclick="toggleSettings()">⚙️ Atur</button>
-      <div class="ctrl-group">
-        <label>Kelas:</label>
-        <select id="sheetSelect" onchange="loadSelectedSheet()">
-          <option value="">-- Unggah Excel dulu --</option>
-        </select>
-      </div>
-      <div class="ctrl-group" id="singleGroup">
-        <label>Nama:</label>
-        <select id="studentSelect" onchange="renderReport()">
-          <option value="">-- Pilih Santri --</option>
-        </select>
-      </div>
-      <div class="ctrl-group" id="rangeGroup" style="display:none;">
-        <label>No:</label>
-        <input type="number" id="rangeStart" min="1" value="1" onchange="renderReport()">
-        <label>s/d</label>
-        <input type="number" id="rangeEnd" min="1" value="5" onchange="renderReport()">
-      </div>
-      <button class="btn btn-gold" onclick="window.print()">🖨️ Cetak / PDF</button>
-      <button class="btn btn-blue" onclick="exportToWord()">📄 MS Word</button>
+      <button class="tab-btn active" id="tabBtnNew" onclick="switchTab('new')">📝 Buat Baru</button>
+      <button class="tab-btn" id="tabBtnOld" onclick="switchTab('old')">📂 Raport Lama</button>
+
+      <!-- Kontrol Khusus Tab Buat Baru -->
+      <span id="newToolbarControls" style="display:inline-flex;gap:7px;align-items:center;">
+        <button class="btn btn-soft" id="toggleSettingsBtn" onclick="toggleSettings()">⚙️ Atur</button>
+        <div class="ctrl-group">
+          <label>Kelas:</label>
+          <select id="sheetSelect" onchange="loadSelectedSheet()">
+            <option value="">-- Unggah Excel dulu --</option>
+          </select>
+        </div>
+        <div class="ctrl-group" id="singleGroup">
+          <label>Nama:</label>
+          <select id="studentSelect" onchange="renderReport()">
+            <option value="">-- Pilih Santri --</option>
+          </select>
+        </div>
+        <div class="ctrl-group" id="rangeGroup" style="display:none;">
+          <label>No:</label>
+          <input type="number" id="rangeStart" min="1" value="1" onchange="renderReport()">
+          <label>s/d</label>
+          <input type="number" id="rangeEnd" min="1" value="5" onchange="renderReport()">
+        </div>
+        <button class="btn btn-gold" onclick="window.print()">🖨️ Cetak / PDF</button>
+        <button class="btn btn-blue" onclick="exportToWord()">📄 MS Word</button>
+      </span>
     </div>
   </div>
 
-  <!-- PANEL PENGATURAN (Buka-Tutup) -->
-  <div class="settings-drawer open" id="settingsDrawer">
-    <div class="settings-grid">
-      <div class="ctrl-group">
-        <label>Excel:</label>
-        <input type="file" id="excelInput" accept=".xlsx,.xls">
+  <!-- TAB 1: BUAT RAPORT BARU -->
+  <div id="tabNewRaport">
+    <!-- PANEL PENGATURAN (Buka-Tutup) -->
+    <div class="settings-drawer open" id="settingsDrawer">
+      <div class="settings-grid">
+        <div class="ctrl-group">
+          <label>Excel:</label>
+          <input type="file" id="excelInput" accept=".xlsx,.xls">
+        </div>
+        <div class="ctrl-group">
+          <label>Logo:</label>
+          <input type="file" id="logoInput" accept="image/*">
+        </div>
+        <div class="ctrl-group">
+          <label>TTD Wali:</label>
+          <input type="file" id="ttdInput" accept="image/*">
+        </div>
+        <div class="ctrl-group">
+          <label>Ukuran Kertas:</label>
+          <select id="paperSize" onchange="applyPaperSize(); savePrefs();">
+            <option value="A4">A4 (210 × 297 mm)</option>
+            <option value="F4">F4 Folio (215 × 330 mm)</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label>Cetak Santri:</label>
+          <select id="printMode" onchange="togglePrintMode()">
+            <option value="single">1 Santri Saja</option>
+            <option value="range">Rentang Nomor</option>
+            <option value="all">Semua Santri</option>
+          </select>
+        </div>
+        <button class="btn btn-soft" id="installBtn" style="display:none;" onclick="installPWA()">📲 Install</button>
+        <button class="btn btn-soft" onclick="resetPrefs()">↺ Reset</button>
       </div>
-      <div class="ctrl-group">
-        <label>Logo:</label>
-        <input type="file" id="logoInput" accept="image/*">
-      </div>
-      <div class="ctrl-group">
-        <label>TTD Wali:</label>
-        <input type="file" id="ttdInput" accept="image/*">
-      </div>
-      <div class="ctrl-group">
-        <label>Ukuran Kertas:</label>
-        <select id="paperSize" onchange="applyPaperSize(); savePrefs();">
-          <option value="A4">A4 (210 × 297 mm)</option>
-          <option value="F4">F4 Folio (215 × 330 mm)</option>
-        </select>
-      </div>
-      <div class="ctrl-group">
-        <label>Cetak Santri:</label>
-        <select id="printMode" onchange="togglePrintMode()">
-          <option value="single">1 Santri Saja</option>
-          <option value="range">Rentang Nomor</option>
-          <option value="all">Semua Santri</option>
-        </select>
-      </div>
-      <button class="btn btn-soft" id="installBtn" style="display:none;" onclick="installPWA()">📲 Install</button>
-      <button class="btn btn-soft" onclick="resetPrefs()">↺ Reset</button>
     </div>
-  </div>
 
-  <!-- FILTER PREVIEW HALAMAN -->
-  <div class="preview-filter-bar">
-    <span class="title">Tampilkan Halaman:</span>
-    <select id="pageCountPreset" class="preset-select" onchange="applyPagePreset()">
-      <option value="all">Semua (4 Halaman)</option>
-      <option value="1">1 Halaman Saja (Hal. 1)</option>
-      <option value="2">2 Halaman (Hal. 1 & 2)</option>
-      <option value="3">3 Halaman (Hal. 1, 2 & 3)</option>
-      <option value="custom">Pilih Sendiri</option>
-    </select>
-    <label class="page-chip active"><input type="checkbox" class="page-chk" value="1" checked onchange="onPageChipChange()">Hal. 1 Cover</label>
-    <label class="page-chip active"><input type="checkbox" class="page-chk" value="2" checked onchange="onPageChipChange()">Hal. 2 Nasehat</label>
-    <label class="page-chip active"><input type="checkbox" class="page-chk" value="3" checked onchange="onPageChipChange()">Hal. 3 Nilai</label>
-    <label class="page-chip active"><input type="checkbox" class="page-chk" value="4" checked onchange="onPageChipChange()">Hal. 4 Belakang</label>
-  </div>
-
-  <!-- STATUS DETEKSI SHEET & KOLOM -->
-  <div class="status-bar" id="statusBar">
-    <span class="badge" id="badgeKode">Kode Pelajaran: Kamus bawaan</span>
-    <span class="badge" id="badgeWali">Wali Kelas: Manual</span>
-    <span class="badge" id="badgeSikap">Sikap (Kelakuan/Kerajinan/Disiplin): Manual</span>
-    <span class="badge" id="badgeJamaah">Shalat Jama'ah: Manual</span>
-    <span class="badge" id="badgeTahfidh3x">Tahfidh 3x: Manual</span>
-    <span class="badge" id="badgeAbsen">Absensi (S/I/A): Manual</span>
-    <span class="badge" id="badgeMapelCount" style="display:none;"></span>
-  </div>
-
-  <!-- EDITOR DATA TAMBAHAN (Fallback jika sel di Excel kosong) -->
-  <div class="editor-panel">
-    <div>
-      <label>Tingkat / Jenjang Cover (Hal. 1)</label>
-      <select id="jenjangInput" onchange="renderReport(); savePrefs();">
-        <option value="TINGKAT TSANAWI / WUSHTHO">TINGKAT TSANAWI / WUSHTHO</option>
-        <option value="TINGKAT ALIYAH / ULYA">TINGKAT ALIYAH / ULYA</option>
-        <option value="PROGRAM TAKHASHUSH">PROGRAM TAKHASHUSH</option>
+    <!-- FILTER PREVIEW HALAMAN -->
+    <div class="preview-filter-bar">
+      <span class="title">Tampilkan Halaman:</span>
+      <select id="pageCountPreset" class="preset-select" onchange="applyPagePreset()">
+        <option value="all">Semua (4 Halaman)</option>
+        <option value="1">1 Halaman Saja (Hal. 1)</option>
+        <option value="2">2 Halaman (Hal. 1 & 2)</option>
+        <option value="3">3 Halaman (Hal. 1, 2 & 3)</option>
+        <option value="custom">Pilih Sendiri</option>
       </select>
+      <label class="page-chip active"><input type="checkbox" class="page-chk" value="1" checked onchange="onPageChipChange()">Hal. 1 Cover</label>
+      <label class="page-chip active"><input type="checkbox" class="page-chk" value="2" checked onchange="onPageChipChange()">Hal. 2 Nasehat</label>
+      <label class="page-chip active"><input type="checkbox" class="page-chk" value="3" checked onchange="onPageChipChange()">Hal. 3 Nilai</label>
+      <label class="page-chip active"><input type="checkbox" class="page-chk" value="4" checked onchange="onPageChipChange()">Hal. 4 Belakang</label>
     </div>
-    <div>
-      <label>Semester / Tahun Ajaran</label>
-      <input type="text" id="semesterInput" value="Semester Akhir 1443 H" oninput="renderReport(); savePrefs();">
+
+    <!-- STATUS DETEKSI SHEET & KOLOM -->
+    <div class="status-bar" id="statusBar">
+      <span class="badge" id="badgeKode">Kode Pelajaran: Kamus bawaan</span>
+      <span class="badge" id="badgeWali">Wali Kelas: Manual</span>
+      <span class="badge" id="badgeSikap">Sikap (Kelakuan/Kerajinan/Disiplin): Manual</span>
+      <span class="badge" id="badgeJamaah">Shalat Jama'ah: Manual</span>
+      <span class="badge" id="badgeTahfidh3x">Tahfidh 3x: Manual</span>
+      <span class="badge" id="badgeAbsen">Absensi (S/I/A): Manual</span>
+      <span class="badge" id="badgeMapelCount" style="display:none;"></span>
     </div>
-    <div>
-      <label>Nama Wali Kelas</label>
-      <select id="waliSelect" style="display:none;margin-bottom:4px;" onchange="onWaliSelectChange()"></select>
-      <input type="text" id="waliInput" value="Ustadz ...................." oninput="renderReport(); savePrefs();">
-    </div>
-    <div>
-      <label>Kota & Tanggal Raport</label>
-      <input type="text" id="tglInput" value="Sragen, 25 Dzulhijjah 1443 H" oninput="renderReport(); savePrefs();">
-    </div>
-    <div>
-      <label>Default Kelakuan / Kerajinan / Kedisiplinan</label>
-      <div style="display:flex;gap:4px;">
-        <input type="text" id="kelakuanInput" value="B" placeholder="Kelakuan" oninput="renderReport(); savePrefs();">
-        <input type="text" id="kerajinanInput" value="B" placeholder="Kerajinan" oninput="renderReport(); savePrefs();">
-        <input type="text" id="kedisiplinanInput" value="B" placeholder="Disiplin" oninput="renderReport(); savePrefs();">
+
+    <!-- EDITOR DATA TAMBAHAN -->
+    <div class="editor-panel">
+      <div>
+        <label>Tingkat / Jenjang Cover (Hal. 1)</label>
+        <select id="jenjangInput" onchange="renderReport(); savePrefs();">
+          <option value="TINGKAT TSANAWI / WUSHTHO">TINGKAT TSANAWI / WUSHTHO</option>
+          <option value="TINGKAT ALIYAH / ULYA">TINGKAT ALIYAH / ULYA</option>
+          <option value="PROGRAM TAKHASHUSH">PROGRAM TAKHASHUSH</option>
+        </select>
       </div>
-    </div>
-    <div>
-      <label>Default Shalat Jama'ah: Terlambat / Tdk Jamaah</label>
-      <div style="display:flex;gap:4px;">
-        <input type="text" id="terlambatInput" value="0" placeholder="Terlambat" oninput="renderReport(); savePrefs();">
-        <input type="text" id="tidakJamaahInput" value="-" placeholder="Tdk Jamaah" oninput="renderReport(); savePrefs();">
+      <div>
+        <label>Semester / Tahun Ajaran</label>
+        <input type="text" id="semesterInput" value="Semester Akhir 1443 H" oninput="renderReport(); savePrefs();">
       </div>
-    </div>
-    <div>
-      <label>Default Tahfidh 3x Sepekan (1 Semester)</label>
-      <input type="text" id="tahfidhSepekanInput" value="-" placeholder="Contoh: 17x selama 1 semester" oninput="renderReport(); savePrefs();">
-    </div>
-    <div>
-      <label>Default Absensi Sekolah: Sakit / Izin / Alpa</label>
-      <div style="display:flex;gap:4px;">
-        <input type="text" id="sakitInput" value="0" placeholder="S" oninput="renderReport(); savePrefs();">
-        <input type="text" id="izinInput" value="0" placeholder="I" oninput="renderReport(); savePrefs();">
-        <input type="text" id="alpaInput" value="0" placeholder="A" oninput="renderReport(); savePrefs();">
+      <div>
+        <label>Nama Wali Kelas</label>
+        <select id="waliSelect" style="display:none;margin-bottom:4px;" onchange="onWaliSelectChange()"></select>
+        <input type="text" id="waliInput" value="Ustadz ...................." oninput="renderReport(); savePrefs();">
       </div>
-    </div>
-    <div>
-      <label>Ket. Tes Tahfidh Qur'an (TQ)</label>
-      <input type="text" id="ketTqInput" value="1 JUZ (30)" placeholder="Misal: 1 JUZ (30)" oninput="renderReport(); savePrefs();">
-    </div>
-    <div>
-      <label>Ket. Tes Tahfidh Hadits (TH)</label>
-      <input type="text" id="ketThInput" value="21 HADITS" placeholder="Misal: 21 HADITS" oninput="renderReport(); savePrefs();">
-    </div>
-    <div class="col-span-2">
-      <label>Kaligrafi Arab (Hal. 2)</label>
-      <input type="text" id="arabQuoteInput" value="مَنْ جَدَّ وَجَدَ وَمَنْ صَبَرَ ظَفِرَ وَمَنْ سَارَ عَلَى الدَّرْبِ وَصَلَ" style="font-family:'Amiri',serif;font-size:15px;direction:rtl;" oninput="renderReport(); savePrefs();">
-    </div>
-    <div class="col-span-2">
-      <label>Isi Nasehat Wali Kelas Default</label>
-      <textarea id="nasehatInput" oninput="renderReport(); savePrefs();">Anakku yang sholih/sholihah, teruslah bersemangat dalam menuntut ilmu agama dan menjaga adab kepada guru serta orang tua. Nilai di lembar ini bukanlah akhir dari perjuangan, melainkan cermin untuk terus memperbaiki diri.
+      <div>
+        <label>Kota & Tanggal Raport</label>
+        <input type="text" id="tglInput" value="Sragen, 25 Dzulhijjah 1443 H" oninput="renderReport(); savePrefs();">
+      </div>
+      <div>
+        <label>Default Kelakuan / Kerajinan / Kedisiplinan</label>
+        <div style="display:flex;gap:4px;">
+          <input type="text" id="kelakuanInput" value="B" placeholder="Kelakuan" oninput="renderReport(); savePrefs();">
+          <input type="text" id="kerajinanInput" value="B" placeholder="Kerajinan" oninput="renderReport(); savePrefs();">
+          <input type="text" id="kedisiplinanInput" value="B" placeholder="Disiplin" oninput="renderReport(); savePrefs();">
+        </div>
+      </div>
+      <div>
+        <label>Default Shalat Jama'ah: Terlambat / Tdk Jamaah</label>
+        <div style="display:flex;gap:4px;">
+          <input type="text" id="terlambatInput" value="0" placeholder="Terlambat" oninput="renderReport(); savePrefs();">
+          <input type="text" id="tidakJamaahInput" value="-" placeholder="Tdk Jamaah" oninput="renderReport(); savePrefs();">
+        </div>
+      </div>
+      <div>
+        <label>Default Tahfidh 3x Sepekan (1 Semester)</label>
+        <input type="text" id="tahfidhSepekanInput" value="-" placeholder="Contoh: 17x selama 1 semester" oninput="renderReport(); savePrefs();">
+      </div>
+      <div>
+        <label>Default Absensi Sekolah: Sakit / Izin / Alpa</label>
+        <div style="display:flex;gap:4px;">
+          <input type="text" id="sakitInput" value="0" placeholder="S" oninput="renderReport(); savePrefs();">
+          <input type="text" id="izinInput" value="0" placeholder="I" oninput="renderReport(); savePrefs();">
+          <input type="text" id="alpaInput" value="0" placeholder="A" oninput="renderReport(); savePrefs();">
+        </div>
+      </div>
+      <div>
+        <label>Ket. Tes Tahfidh Qur'an (TQ)</label>
+        <input type="text" id="ketTqInput" value="1 JUZ (30)" placeholder="Misal: 1 JUZ (30)" oninput="renderReport(); savePrefs();">
+      </div>
+      <div>
+        <label>Ket. Tes Tahfidh Hadits (TH)</label>
+        <input type="text" id="ketThInput" value="21 HADITS" placeholder="Misal: 21 HADITS" oninput="renderReport(); savePrefs();">
+      </div>
+      <div class="col-span-2">
+        <label>Kaligrafi Arab (Hal. 2)</label>
+        <input type="text" id="arabQuoteInput" value="مَنْ جَدَّ وَجَدَ وَمَنْ صَبَرَ ظَفِرَ وَمَنْ سَارَ عَلَى الدَّرْبِ وَصَلَ" style="font-family:'Amiri',serif;font-size:15px;direction:rtl;" oninput="renderReport(); savePrefs();">
+      </div>
+      <div class="col-span-2">
+        <label>Isi Nasehat Wali Kelas Default</label>
+        <textarea id="nasehatInput" oninput="renderReport(); savePrefs();">Anakku yang sholih/sholihah, teruslah bersemangat dalam menuntut ilmu agama dan menjaga adab kepada guru serta orang tua. Nilai di lembar ini bukanlah akhir dari perjuangan, melainkan cermin untuk terus memperbaiki diri.
 
 Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadilah teladan kebaikan di manapun berada.</textarea>
+      </div>
+    </div>
+
+    <!-- AREA PREVIEW 4 HALAMAN TERPISAH -->
+    <div id="previewArea"></div>
+  </div>
+
+  <!-- TAB 2: ARSIP RAPORT LAMA (GDrive + Filter/Potong PDF) -->
+  <div id="tabOldRaport">
+    <div class="old-card">
+      <h2>
+        <span>📂 Arsip Raport Lama (Google Drive)</span>
+        <a href="https://drive.google.com/drive/folders/1SvnBHi-nd6ymyf3pqKvixt_Ln34mGHuk" target="_blank" rel="noopener" class="btn btn-green">↗ Buka di Google Drive</a>
+      </h2>
+      <p class="old-desc">
+        Tersedia subfolder tahun ajaran <strong>1446 H</strong>, <strong>1447 H</strong>, dan <strong>1448 H</strong>. Klik file PDF kelas di bawah untuk melihat penuh atau mengunduhnya, lalu gunakan bagian <strong>Filter &amp; Potong PDF</strong> di bawahnya untuk menampilkan <strong>1 nama atau beberapa nama saja</strong>.
+      </p>
+      <iframe class="drive-frame" src="https://drive.google.com/embeddedfolderview?id=1SvnBHi-nd6ymyf3pqKvixt_Ln34mGHuk#list" title="Arsip Raport Lama Google Drive"></iframe>
+    </div>
+
+    <div class="old-card">
+      <h2>✂️ Filter &amp; Potong PDF Gabungan (Pilih 1 / Beberapa Nama)</h2>
+      <p class="old-desc">
+        Pilih file PDF raport gabungan 1 kelas yang sudah diunduh dari folder Google Drive di atas. Atur jumlah halaman per santri, lalu centang 1 atau beberapa nama yang ingin ditampilkan atau diunduh sebagai PDF terpisah.
+      </p>
+      <div class="pdf-controls">
+        <input type="file" id="oldPdfInput" accept="application/pdf">
+        <label>Halaman per santri:
+          <select id="pagesPerStudent" onchange="rebuildOldStudentList()">
+            <option value="1">1 hal/santri</option>
+            <option value="2">2 hal/santri</option>
+            <option value="3">3 hal/santri</option>
+            <option value="4" selected>4 hal/santri</option>
+          </select>
+        </label>
+        <input type="text" id="oldPdfSearch" placeholder="🔍 Cari nama santri..." oninput="filterOldStudentCheckboxes()">
+        <button class="btn btn-light" onclick="toggleAllOldChecks(true)">Pilih Semua</button>
+        <button class="btn btn-light" onclick="toggleAllOldChecks(false)">Kosongkan</button>
+        <button class="btn btn-green" onclick="renderSelectedOldPdfPages()">👁️ Tampilkan Pilihan</button>
+        <button class="btn btn-blue" onclick="downloadSelectedOldPdf()">📥 Unduh PDF Pilihan</button>
+      </div>
+      <div id="oldPdfStatus" class="old-desc" style="font-weight:600;color:var(--primary);"></div>
+      <div class="student-chk-list" id="oldStudentChecklist" style="display:none;"></div>
+      <div id="pdfPreviewContainer"></div>
     </div>
   </div>
 
-  <!-- AREA PREVIEW 4 HALAMAN TERPISAH -->
-  <div id="previewArea"></div>
-
   <script>
+    // Konfigurasi PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    function switchTab(tab) {
+      const isNew = tab === 'new';
+      document.getElementById('tabNewRaport').style.display = isNew ? 'block' : 'none';
+      document.getElementById('newToolbarControls').style.display = isNew ? 'inline-flex' : 'none';
+      document.getElementById('tabOldRaport').style.display = isNew ? 'none' : 'block';
+      document.getElementById('tabBtnNew').classList.toggle('active', isNew);
+      document.getElementById('tabBtnOld').classList.toggle('active', !isNew);
+    }
+
+    /* ========= LOGIKA FILTER & POTONG PDF RAPORT LAMA ========= */
+    let oldPdfBytes = null;
+    let oldPdfDocJs = null;
+    let oldPageTexts = [];
+    let oldGroups = [];
+
+    document.getElementById('oldPdfInput').addEventListener('change', async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const status = document.getElementById('oldPdfStatus');
+      status.textContent = `⏳ Membaca "${file.name}"...`;
+      document.getElementById('pdfPreviewContainer').innerHTML = '';
+
+      try {
+        const buf = await file.arrayBuffer();
+        oldPdfBytes = buf.slice(0);
+        oldPdfDocJs = await pdfjsLib.getDocument({ data: buf }).promise;
+        oldPageTexts = [];
+        for (let p = 1; p <= oldPdfDocJs.numPages; p++) {
+          const page = await oldPdfDocJs.getPage(p);
+          const content = await page.getTextContent();
+          const txt = content.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+          oldPageTexts.push(txt);
+        }
+        status.textContent = `✅ Berhasil memuat "${file.name}" (${oldPdfDocJs.numPages} halaman).`;
+        rebuildOldStudentList();
+      } catch (err) {
+        status.textContent = `❌ Gagal membaca PDF: ${err.message}`;
+      }
+    });
+
+    function extractGuessName(text, fallbackIdx) {
+      if (!text) return `Santri #${fallbackIdx}`;
+      const m = text.match(/Nama\s*(?:Santri)?\s*[:\-]?\s*([A-Z][A-Za-z\s'`.]{2,38})/i);
+      if (m && m[1]) return m[1].trim().split(/\s{2,}|NIS|Kelas/i)[0].trim();
+      return text.slice(0, 42).trim() + (text.length > 42 ? '…' : '');
+    }
+
+    function rebuildOldStudentList() {
+      if (!oldPdfDocJs) return;
+      const per = parseInt(document.getElementById('pagesPerStudent').value, 10) || 1;
+      const listEl = document.getElementById('oldStudentChecklist');
+      oldGroups = [];
+      let idx = 1;
+      for (let start = 1; start <= oldPdfDocJs.numPages; start += per) {
+        const end = Math.min(start + per - 1, oldPdfDocJs.numPages);
+        const pages = [];
+        let combinedText = '';
+        for (let p = start; p <= end; p++) {
+          pages.push(p);
+          combinedText += ' ' + (oldPageTexts[p - 1] || '');
+        }
+        oldGroups.push({
+          idx,
+          pages,
+          label: extractGuessName(combinedText.trim(), idx),
+          searchText: combinedText.toLowerCase()
+        });
+        idx++;
+      }
+
+      listEl.innerHTML = oldGroups.map((g, i) => `
+        <label class="student-chk-item" data-search="${g.searchText.replace(/"/g, '&quot;')} ${g.label.toLowerCase()}">
+          <input type="checkbox" class="old-grp-chk" value="${i}" ${i === 0 ? 'checked' : ''}>
+          <span>
+            <strong>#${g.idx} — ${g.label}</strong>
+            <small>Hal. ${g.pages[0]}${g.pages.length > 1 ? '–' + g.pages[g.pages.length - 1] : ''}</small>
+          </span>
+        </label>
+      `).join('');
+      listEl.style.display = 'grid';
+      filterOldStudentCheckboxes();
+    }
+
+    function filterOldStudentCheckboxes() {
+      const q = document.getElementById('oldPdfSearch').value.trim().toLowerCase();
+      document.querySelectorAll('#oldStudentChecklist .student-chk-item').forEach(el => {
+        el.style.display = (!q || el.dataset.search.includes(q)) ? 'flex' : 'none';
+      });
+    }
+
+    function toggleAllOldChecks(state) {
+      document.querySelectorAll('#oldStudentChecklist .student-chk-item').forEach(el => {
+        if (el.style.display !== 'none') {
+          el.querySelector('input').checked = state;
+        }
+      });
+    }
+
+    function getSelectedOldPages() {
+      const chks = [...document.querySelectorAll('.old-grp-chk:checked')];
+      const pages = [];
+      chks.forEach(c => {
+        const g = oldGroups[parseInt(c.value, 10)];
+        if (g) g.pages.forEach(p => pages.push({ pageNum: p, label: `#${g.idx} — ${g.label} (Hal. ${p})` }));
+      });
+      return pages;
+    }
+
+    async function renderSelectedOldPdfPages() {
+      if (!oldPdfDocJs) return alert('Pilih file PDF raport gabungan dulu.');
+      const selected = getSelectedOldPages();
+      if (selected.length === 0) return alert('Centang minimal 1 nama santri.');
+      const container = document.getElementById('pdfPreviewContainer');
+      container.innerHTML = '<div style="font-size:12px;color:#475569;">⏳ Menyiapkan preview halaman...</div>';
+
+      const frag = document.createDocumentFragment();
+      for (const item of selected) {
+        const page = await oldPdfDocJs.getPage(item.pageNum);
+        const viewport = page.getViewport({ scale: 1.35 });
+        const box = document.createElement('div');
+        box.className = 'pdf-page-box';
+        const lbl = document.createElement('div');
+        lbl.className = 'pdf-page-label';
+        lbl.textContent = item.label;
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        box.appendChild(lbl);
+        box.appendChild(canvas);
+        frag.appendChild(box);
+      }
+      container.innerHTML = '';
+      container.appendChild(frag);
+    }
+
+    async function downloadSelectedOldPdf() {
+      if (!oldPdfBytes) return alert('Pilih file PDF raport gabungan dulu.');
+      const selected = getSelectedOldPages();
+      if (selected.length === 0) return alert('Centang minimal 1 nama santri.');
+      const status = document.getElementById('oldPdfStatus');
+      status.textContent = `⏳ Membuat PDF baru (${selected.length} halaman)...`;
+
+      try {
+        const srcDoc = await PDFLib.PDFDocument.load(oldPdfBytes);
+        const outDoc = await PDFLib.PDFDocument.create();
+        const indices = selected.map(s => s.pageNum - 1);
+        const copied = await outDoc.copyPages(srcDoc, indices);
+        copied.forEach(p => outDoc.addPage(p));
+        const pdfOut = await outDoc.save();
+        const blob = new Blob([pdfOut], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Raport_Pilihan_${selected.length}hal.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        status.textContent = `✅ PDF pilihan (${selected.length} halaman) berhasil diunduh.`;
+      } catch (err) {
+        status.textContent = `❌ Gagal memotong PDF: ${err.message}`;
+      }
+    }
+
+    /* ========= LOGIKA GENERATOR RAPORT BARU ========= */
     const STORAGE_KEY = 'raport_df_prefs_v7';
     const DEFAULT_MAPEL_NAMES = {
       AH: "Akhlaq", AQ: "Aqidah", AR: "Bahasa Arab", ASH: "Ash-Sharf",
@@ -848,7 +1171,6 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
           sheetSel.appendChild(opt);
         });
         loadSelectedSheet();
-        // Otomatis tutup panel pengaturan setelah Excel berhasil dimuat
         toggleSettings(false);
       };
       reader.readAsArrayBuffer(file);
@@ -1217,7 +1539,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
                     <div class="cover-field-label">Nama Santri</div>
                     <div class="cover-field-val">${st.nama}</div>
                     <div class="cover-field-label">Nomor Induk / Kelas</div>
-                    <div class="cover-field-val">${st.nis}  •  Kelas ${st.kelas}</div>
+                    <div class="cover-field-val">${st.nis} &nbsp;•&nbsp; Kelas ${st.kelas}</div>
                   </div>
                   <div class="cover-bottom-note">DOCUMEN SALINAN RAPORT MA'HAD AL ISLAM DARUL FALAH</div>
                 </div>
@@ -1246,7 +1568,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
               </div>
             </div>
 
-            <!-- HALAMAN 3: NILAI & CATATAN (Format Raport Asli) -->
+            <!-- HALAMAN 3: NILAI & CATATAN -->
             <div class="page-card-wrap" data-page="3">
               <div class="page-tag">Halaman 3 — Nilai & Catatan</div>
               <div class="single-page">
