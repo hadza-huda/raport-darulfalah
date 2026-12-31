@@ -32,87 +32,116 @@
       overflow-x: hidden;
     }
 
-    /* Panel Kontrol Atas */
+    /* PANEL KONTROL 1 BARIS STICKY (Scroll ke samping) */
     .toolbar {
       background: linear-gradient(135deg, #0b3d26, #0f5132);
       color: #fff;
-      padding: 12px 16px;
+      padding: 8px 12px;
       position: sticky;
       top: 0;
       z-index: 100;
       box-shadow: 0 3px 12px rgba(0,0,0,0.2);
       border-bottom: 2px solid var(--gold);
     }
-    .toolbar-row {
+    .toolbar-scroll {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-wrap: nowrap;
+      gap: 7px;
       align-items: center;
-      margin-bottom: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
     }
-    .toolbar-row:last-child { margin-bottom: 0; }
+    .toolbar-scroll::-webkit-scrollbar { height: 4px; }
+    .toolbar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
     .toolbar h1 {
-      font-size: 15px;
-      margin: 0 6px 0 0;
+      font-size: 13.5px;
+      margin: 0 4px 0 0;
       font-weight: 700;
+      flex-shrink: 0;
     }
     .ctrl-group {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 5px;
       background: rgba(255,255,255,0.13);
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
+      flex-shrink: 0;
     }
     .ctrl-group select,
     .ctrl-group input[type="text"],
     .ctrl-group input[type="number"],
     .ctrl-group input[type="file"] {
-      font-size: 12px;
-      padding: 3px 6px;
+      font-size: 11.5px;
+      padding: 3px 5px;
       border-radius: 4px;
       border: 1px solid #cbd5e1;
       color: var(--ink);
       background: #fff;
     }
-    .ctrl-group input[type="file"] { max-width: 155px; }
-    .ctrl-group input[type="number"] { width: 50px; text-align: center; }
+    .ctrl-group input[type="file"] { max-width: 170px; }
+    .ctrl-group input[type="number"] { width: 52px; text-align: center; }
     .btn {
       border: none;
-      padding: 7px 11px;
+      padding: 6px 10px;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     .btn-gold { background: #eab308; color: var(--ink); }
     .btn-blue { background: #2563eb; color: #fff; }
     .btn-soft { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
 
+    /* PANEL PENGATURAN (Collapsible / Buka-Tutup) */
+    .settings-drawer {
+      display: none;
+      background: #0d462b;
+      color: #fff;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--gold);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .settings-drawer.open { display: block; }
+    .settings-grid {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
     /* Bar Kontrol Preview Halaman */
     .preview-filter-bar {
       max-width: 1140px;
       margin: 10px auto 0;
-      padding: 10px 14px;
+      padding: 8px 12px;
       background: #fff;
       border-radius: 8px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px 12px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 7px 10px;
       align-items: center;
       font-size: 12px;
+      white-space: nowrap;
     }
     .preview-filter-bar .title { font-weight: 700; color: var(--primary); }
     .page-chip {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 999px;
       background: #f8fafc;
@@ -120,6 +149,7 @@
       font-weight: 600;
       cursor: pointer;
       user-select: none;
+      flex-shrink: 0;
     }
     .page-chip.active {
       background: var(--primary);
@@ -133,6 +163,7 @@
       border: 1px solid #cbd5e1;
       font-size: 12px;
       font-weight: 600;
+      flex-shrink: 0;
     }
 
     /* Status Badge */
@@ -446,8 +477,6 @@
 
     /* Responsif HP */
     @media (max-width: 768px) {
-      .toolbar { padding: 10px 12px; }
-      .ctrl-group input[type="file"] { max-width: 118px; }
       .page-card-wrap { width: 100%; overflow: hidden; }
       .single-page {
         transform: scale(0.45);
@@ -465,7 +494,7 @@
     @page { margin: 0; }
     @media print {
       body { background: #fff; }
-      .toolbar, .preview-filter-bar, .editor-panel, .status-bar, .student-banner, .page-tag { display: none !important; }
+      .toolbar, .settings-drawer, .preview-filter-bar, .editor-panel, .status-bar, .student-banner, .page-tag { display: none !important; }
       #previewArea { padding: 0; gap: 0; }
       .student-bundle, .pages-grid { gap: 0; display: block; }
       .single-page {
@@ -480,10 +509,37 @@
 </head>
 <body>
 
-  <!-- PANEL KONTROL -->
+  <!-- PANEL KONTROL 1 BARIS STICKY -->
   <div class="toolbar">
-    <div class="toolbar-row">
-      <h1>📘 Raport 4 Halaman — Darul Falah</h1>
+    <div class="toolbar-scroll">
+      <h1>📘 Raport DF</h1>
+      <button class="btn btn-soft" id="toggleSettingsBtn" onclick="toggleSettings()">⚙️ Atur</button>
+      <div class="ctrl-group">
+        <label>Kelas:</label>
+        <select id="sheetSelect" onchange="loadSelectedSheet()">
+          <option value="">-- Unggah Excel dulu --</option>
+        </select>
+      </div>
+      <div class="ctrl-group" id="singleGroup">
+        <label>Nama:</label>
+        <select id="studentSelect" onchange="renderReport()">
+          <option value="">-- Pilih Santri --</option>
+        </select>
+      </div>
+      <div class="ctrl-group" id="rangeGroup" style="display:none;">
+        <label>No:</label>
+        <input type="number" id="rangeStart" min="1" value="1" onchange="renderReport()">
+        <label>s/d</label>
+        <input type="number" id="rangeEnd" min="1" value="5" onchange="renderReport()">
+      </div>
+      <button class="btn btn-gold" onclick="window.print()">🖨️ Cetak / PDF</button>
+      <button class="btn btn-blue" onclick="exportToWord()">📄 MS Word</button>
+    </div>
+  </div>
+
+  <!-- PANEL PENGATURAN (Buka-Tutup) -->
+  <div class="settings-drawer open" id="settingsDrawer">
+    <div class="settings-grid">
       <div class="ctrl-group">
         <label>Excel:</label>
         <input type="file" id="excelInput" accept=".xlsx,.xls">
@@ -503,15 +559,6 @@
           <option value="F4">F4 Folio (215 × 330 mm)</option>
         </select>
       </div>
-      <button class="btn btn-soft" id="installBtn" style="display:none;" onclick="installPWA()">📲 Install</button>
-    </div>
-    <div class="toolbar-row">
-      <div class="ctrl-group">
-        <label>Kelas:</label>
-        <select id="sheetSelect" onchange="loadSelectedSheet()">
-          <option value="">-- Unggah Excel dulu --</option>
-        </select>
-      </div>
       <div class="ctrl-group">
         <label>Cetak Santri:</label>
         <select id="printMode" onchange="togglePrintMode()">
@@ -520,20 +567,7 @@
           <option value="all">Semua Santri</option>
         </select>
       </div>
-      <div class="ctrl-group" id="singleGroup">
-        <label>Nama:</label>
-        <select id="studentSelect" onchange="renderReport()">
-          <option value="">-- Pilih Santri --</option>
-        </select>
-      </div>
-      <div class="ctrl-group" id="rangeGroup" style="display:none;">
-        <label>No:</label>
-        <input type="number" id="rangeStart" min="1" value="1" onchange="renderReport()">
-        <label>s/d</label>
-        <input type="number" id="rangeEnd" min="1" value="5" onchange="renderReport()">
-      </div>
-      <button class="btn btn-gold" onclick="window.print()">🖨️ Cetak / PDF</button>
-      <button class="btn btn-blue" onclick="exportToWord()">📄 MS Word</button>
+      <button class="btn btn-soft" id="installBtn" style="display:none;" onclick="installPWA()">📲 Install</button>
       <button class="btn btn-soft" onclick="resetPrefs()">↺ Reset</button>
     </div>
   </div>
@@ -558,12 +592,14 @@
   <div class="status-bar" id="statusBar">
     <span class="badge" id="badgeKode">Kode Pelajaran: Kamus bawaan</span>
     <span class="badge" id="badgeWali">Wali Kelas: Manual</span>
-    <span class="badge" id="badgeAbsen">Absensi (S/I/A): Manual / Custom</span>
-    <span class="badge" id="badgeNasehat">Nasehat: Default</span>
+    <span class="badge" id="badgeSikap">Sikap (Kelakuan/Kerajinan/Disiplin): Manual</span>
+    <span class="badge" id="badgeJamaah">Shalat Jama'ah: Manual</span>
+    <span class="badge" id="badgeTahfidh3x">Tahfidh 3x: Manual</span>
+    <span class="badge" id="badgeAbsen">Absensi (S/I/A): Manual</span>
     <span class="badge" id="badgeMapelCount" style="display:none;"></span>
   </div>
 
-  <!-- EDITOR DATA TAMBAHAN -->
+  <!-- EDITOR DATA TAMBAHAN (Fallback jika sel di Excel kosong) -->
   <div class="editor-panel">
     <div>
       <label>Tingkat / Jenjang Cover (Hal. 1)</label>
@@ -587,7 +623,7 @@
       <input type="text" id="tglInput" value="Sragen, 25 Dzulhijjah 1443 H" oninput="renderReport(); savePrefs();">
     </div>
     <div>
-      <label>Kelakuan / Kerajinan / Kedisiplinan</label>
+      <label>Default Kelakuan / Kerajinan / Kedisiplinan</label>
       <div style="display:flex;gap:4px;">
         <input type="text" id="kelakuanInput" value="B" placeholder="Kelakuan" oninput="renderReport(); savePrefs();">
         <input type="text" id="kerajinanInput" value="B" placeholder="Kerajinan" oninput="renderReport(); savePrefs();">
@@ -595,18 +631,18 @@
       </div>
     </div>
     <div>
-      <label>Keaktifan Shalat Jama'ah: Terlambat / Tdk Jamaah</label>
+      <label>Default Shalat Jama'ah: Terlambat / Tdk Jamaah</label>
       <div style="display:flex;gap:4px;">
         <input type="text" id="terlambatInput" value="0" placeholder="Terlambat" oninput="renderReport(); savePrefs();">
         <input type="text" id="tidakJamaahInput" value="-" placeholder="Tdk Jamaah" oninput="renderReport(); savePrefs();">
       </div>
     </div>
     <div>
-      <label>Tahfidh 3x Sepekan (1 Semester)</label>
+      <label>Default Tahfidh 3x Sepekan (1 Semester)</label>
       <input type="text" id="tahfidhSepekanInput" value="-" placeholder="Contoh: 17x selama 1 semester" oninput="renderReport(); savePrefs();">
     </div>
     <div>
-      <label>Absensi Sekolah: Sakit / Izin / Alpa</label>
+      <label>Default Absensi Sekolah: Sakit / Izin / Alpa</label>
       <div style="display:flex;gap:4px;">
         <input type="text" id="sakitInput" value="0" placeholder="S" oninput="renderReport(); savePrefs();">
         <input type="text" id="izinInput" value="0" placeholder="I" oninput="renderReport(); savePrefs();">
@@ -637,7 +673,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
   <div id="previewArea"></div>
 
   <script>
-    const STORAGE_KEY = 'raport_df_prefs_v5';
+    const STORAGE_KEY = 'raport_df_prefs_v7';
     const DEFAULT_MAPEL_NAMES = {
       AH: "Akhlaq", AQ: "Aqidah", AR: "Bahasa Arab", ASH: "Ash-Sharf",
       BE: "Bahasa Inggris", BI: "Bahasa Indonesia", BO: "Biologi / IPA",
@@ -658,6 +694,13 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
     let currentLogoSrc = "./logo.png";
     let currentTtdSrc = "";
     let deferredPrompt = null;
+
+    function toggleSettings(forceState) {
+      const drawer = document.getElementById('settingsDrawer');
+      const isOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', isOpen);
+      document.getElementById('toggleSettingsBtn').textContent = isOpen ? '✕ Tutup' : '⚙️ Atur';
+    }
 
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
@@ -805,6 +848,8 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
           sheetSel.appendChild(opt);
         });
         loadSelectedSheet();
+        // Otomatis tutup panel pengaturan setelah Excel berhasil dimuat
+        toggleSettings(false);
       };
       reader.readAsArrayBuffer(file);
     });
@@ -886,13 +931,26 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
 
     function togglePrintMode() {
       const mode = document.getElementById('printMode').value;
-      document.getElementById('singleGroup').style.display = mode === 'single' ? 'flex' : 'none';
-      document.getElementById('rangeGroup').style.display = mode === 'range' ? 'flex' : 'none';
+      document.getElementById('singleGroup').style.display = mode === 'single' ? 'inline-flex' : 'none';
+      document.getElementById('rangeGroup').style.display = mode === 'range' ? 'inline-flex' : 'none';
       renderReport();
     }
 
     function isShortAlphaCode(str) {
       return /^[A-Za-z]{1,4}$/.test(str.trim());
+    }
+
+    function cleanCell(val) {
+      if (val === null || val === undefined) return null;
+      const s = String(val).trim();
+      return s === '' ? null : s;
+    }
+
+    function formatTahfidh3x(val) {
+      if (val === null || val === undefined || val === '') return '-';
+      const s = String(val).trim();
+      if (/^\d+(\.\d+)?$/.test(s)) return `${s}x selama 1 semester`;
+      return s;
     }
 
     function loadSelectedSheet() {
@@ -930,15 +988,22 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
 
       const labelRow = rows[labelRowIdx] || [];
       const codeRow = rows[headerRowIdx] || [];
-      currentSubjects = [];
-      let jmlIdx = -1, avgIdx = -1, rkIdx = -1, sakitIdx = -1, izinIdx = -1, alpaIdx = -1, nasehatIdx = -1;
-      let terlambatIdx = -1, tidakJamaahIdx = -1;
+      const topRow = labelRowIdx > 0 ? (rows[labelRowIdx - 1] || []) : [];
 
-      const maxCols = Math.max(labelRow.length, codeRow.length);
+      currentSubjects = [];
+      let jmlIdx = -1, avgIdx = -1, rkIdx = -1;
+      let kelakuanIdx = -1, kerajinanIdx = -1, kedisiplinanIdx = -1;
+      let terlambatIdx = -1, tidakJamaahIdx = -1;
+      let tahfidh3xIdx = -1;
+      let sakitIdx = -1, izinIdx = -1, alpaIdx = -1;
+      let nasehatIdx = -1;
+
+      const maxCols = Math.max(topRow.length, labelRow.length, codeRow.length);
       for (let c = 3; c < maxCols; c++) {
+        const supra = String(topRow[c] || '').trim().toUpperCase();
         const top = String(labelRow[c] || '').trim().toUpperCase();
         const bot = String(codeRow[c] || '').trim().toUpperCase();
-        const combined = (top + ' ' + bot).trim();
+        const combined = (supra + ' ' + top + ' ' + bot).trim();
 
         if (top.includes('JML') || bot === 'JML' || combined.includes('JUMLAH')) { jmlIdx = c; continue; }
         if (top.includes('RATA') || bot.includes('RATA')) { avgIdx = c; continue; }
@@ -950,44 +1015,76 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
           combined.includes('RNGK') ||
           top === 'RK' || top === 'RNK' ||
           bot === 'RK' || bot === 'RNK'
-        ) {
-          rkIdx = c;
-          continue;
-        }
+        ) { rkIdx = c; continue; }
+
+        if (combined.includes('KELAKUAN')) { kelakuanIdx = c; continue; }
+        if (combined.includes('KERAJINAN')) { kerajinanIdx = c; continue; }
+        if (combined.includes('KEDISIPLINAN') || combined.includes('DISIPLIN')) { kedisiplinanIdx = c; continue; }
+
+        if (combined.includes('TERLAMBAT') || combined.includes('TELAT')) { terlambatIdx = c; continue; }
+        if (
+          combined.includes('TDK JAMAAH') ||
+          combined.includes('TIDAK JAMAAH') ||
+          combined.includes("TDK JAMA'AH") ||
+          combined.includes("TIDAK JAMA'AH") ||
+          combined.includes('JAMAAH') ||
+          combined.includes("JAMA'AH")
+        ) { tidakJamaahIdx = c; continue; }
+
+        if (
+          combined.includes('3X') ||
+          combined.includes('SEPEKAN') ||
+          combined.includes('TAHFIDH 3') ||
+          combined.includes('TAHFIDZ 3')
+        ) { tahfidh3xIdx = c; continue; }
+
         if (combined.includes('SAKIT') || top === 'S' || bot === 'S') { sakitIdx = c; continue; }
         if (combined.includes('IZIN') || combined.includes('IJIN') || top === 'I' || bot === 'I') { izinIdx = c; continue; }
         if (combined.includes('ALPA') || combined.includes('ALPHA') || combined.includes('TANPA KET') || top === 'A' || bot === 'A') { alpaIdx = c; continue; }
-        if (combined.includes('TERLAMBAT')) { terlambatIdx = c; continue; }
-        if (combined.includes('JAMAAH') || combined.includes('JAMA\'AH')) { tidakJamaahIdx = c; continue; }
+
         if (combined.includes('NASEHAT') || combined.includes('NASIHAT')) { nasehatIdx = c; continue; }
 
         const rawCode = String(codeRow[c] || '').trim() || String(labelRow[c] || '').trim();
         if (!rawCode) continue;
         if (/^\d+(\.\d+)?$/.test(rawCode)) continue;
 
-        if (jmlIdx === -1 && sakitIdx === -1 && izinIdx === -1 && alpaIdx === -1 && nasehatIdx === -1) {
+        const isAfterSummary =
+          jmlIdx !== -1 || avgIdx !== -1 || rkIdx !== -1 ||
+          kelakuanIdx !== -1 || kerajinanIdx !== -1 || kedisiplinanIdx !== -1 ||
+          terlambatIdx !== -1 || tidakJamaahIdx !== -1 || tahfidh3xIdx !== -1 ||
+          sakitIdx !== -1 || izinIdx !== -1 || alpaIdx !== -1 || nasehatIdx !== -1;
+
+        if (!isAfterSummary) {
           const upperCode = rawCode.toUpperCase();
-          const mappedName = (rawCode.length >= 1 && rawCode.length <= 4 && mapelDict[upperCode])
-            ? mapelDict[upperCode]
-            : (mapelDict[upperCode] || rawCode);
+          const mappedName = mapelDict[upperCode] || rawCode;
           currentSubjects.push({ col: c, code: rawCode, name: mappedName });
         }
       }
 
       if (rkIdx === -1 && avgIdx !== -1 && avgIdx + 1 < maxCols) {
         const nextIdx = avgIdx + 1;
-        if (nextIdx !== sakitIdx && nextIdx !== izinIdx && nextIdx !== alpaIdx && nextIdx !== nasehatIdx) {
-          rkIdx = nextIdx;
-        }
+        const usedCols = [kelakuanIdx, kerajinanIdx, kedisiplinanIdx, terlambatIdx, tidakJamaahIdx, tahfidh3xIdx, sakitIdx, izinIdx, alpaIdx, nasehatIdx];
+        if (!usedCols.includes(nextIdx)) rkIdx = nextIdx;
       }
 
-      const bAbsen = document.getElementById('badgeAbsen');
-      bAbsen.textContent = (sakitIdx !== -1 || izinIdx !== -1 || alpaIdx !== -1) ? 'Absensi (S/I/A): Dari Excel' : 'Absensi (S/I/A): Manual / Custom';
-      bAbsen.className = (sakitIdx !== -1 || izinIdx !== -1 || alpaIdx !== -1) ? 'badge ok' : 'badge';
+      const bSikap = document.getElementById('badgeSikap');
+      const hasSikap = kelakuanIdx !== -1 || kerajinanIdx !== -1 || kedisiplinanIdx !== -1;
+      bSikap.textContent = hasSikap ? 'Sikap: Dari Excel' : 'Sikap: Manual / Default';
+      bSikap.className = hasSikap ? 'badge ok' : 'badge';
 
-      const bNas = document.getElementById('badgeNasehat');
-      bNas.textContent = nasehatIdx !== -1 ? 'Nasehat: Dari kolom Excel' : 'Nasehat: Default editor';
-      bNas.className = nasehatIdx !== -1 ? 'badge ok' : 'badge';
+      const bJamaah = document.getElementById('badgeJamaah');
+      const hasJamaah = terlambatIdx !== -1 || tidakJamaahIdx !== -1;
+      bJamaah.textContent = hasJamaah ? "Shalat Jama'ah: Dari Excel" : "Shalat Jama'ah: Manual / Default";
+      bJamaah.className = hasJamaah ? 'badge ok' : 'badge';
+
+      const bT3 = document.getElementById('badgeTahfidh3x');
+      bT3.textContent = tahfidh3xIdx !== -1 ? 'Tahfidh 3x: Dari Excel' : 'Tahfidh 3x: Manual / Default';
+      bT3.className = tahfidh3xIdx !== -1 ? 'badge ok' : 'badge';
+
+      const bAbsen = document.getElementById('badgeAbsen');
+      const hasAbsen = sakitIdx !== -1 || izinIdx !== -1 || alpaIdx !== -1;
+      bAbsen.textContent = hasAbsen ? 'Absensi (S/I/A): Dari Excel' : 'Absensi (S/I/A): Manual / Default';
+      bAbsen.className = hasAbsen ? 'badge ok' : 'badge';
 
       const bMapel = document.getElementById('badgeMapelCount');
       bMapel.style.display = 'inline-block';
@@ -1006,15 +1103,19 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
         });
         currentStudents.push({
           no: row[0], nis: row[1], nama, kelas: sheetName, scores,
-          jml: jmlIdx !== -1 ? row[jmlIdx] : "-",
-          rata: avgIdx !== -1 ? (typeof row[avgIdx] === 'number' ? row[avgIdx].toFixed(2) : row[avgIdx]) : "-",
-          rkng: rkIdx !== -1 ? row[rkIdx] : "-",
-          sakit: sakitIdx !== -1 && row[sakitIdx] !== "" ? row[sakitIdx] : null,
-          izin: izinIdx !== -1 && row[izinIdx] !== "" ? row[izinIdx] : null,
-          alpa: alpaIdx !== -1 && row[alpaIdx] !== "" ? row[alpaIdx] : null,
-          terlambat: terlambatIdx !== -1 && row[terlambatIdx] !== "" ? row[terlambatIdx] : null,
-          tidakJamaah: tidakJamaahIdx !== -1 && row[tidakJamaahIdx] !== "" ? row[tidakJamaahIdx] : null,
-          nasehat: nasehatIdx !== -1 && String(row[nasehatIdx] || '').trim() !== "" ? String(row[nasehatIdx]).trim() : null
+          jml: jmlIdx !== -1 && row[jmlIdx] !== "" ? row[jmlIdx] : "-",
+          rata: avgIdx !== -1 && row[avgIdx] !== "" ? (typeof row[avgIdx] === 'number' ? row[avgIdx].toFixed(2) : row[avgIdx]) : "-",
+          rkng: rkIdx !== -1 && row[rkIdx] !== "" ? row[rkIdx] : "-",
+          kelakuan: kelakuanIdx !== -1 ? cleanCell(row[kelakuanIdx]) : null,
+          kerajinan: kerajinanIdx !== -1 ? cleanCell(row[kerajinanIdx]) : null,
+          kedisiplinan: kedisiplinanIdx !== -1 ? cleanCell(row[kedisiplinanIdx]) : null,
+          terlambat: terlambatIdx !== -1 ? cleanCell(row[terlambatIdx]) : null,
+          tidakJamaah: tidakJamaahIdx !== -1 ? cleanCell(row[tidakJamaahIdx]) : null,
+          tahfidh3x: tahfidh3xIdx !== -1 ? cleanCell(row[tahfidh3xIdx]) : null,
+          sakit: sakitIdx !== -1 ? cleanCell(row[sakitIdx]) : null,
+          izin: izinIdx !== -1 ? cleanCell(row[izinIdx]) : null,
+          alpa: alpaIdx !== -1 ? cleanCell(row[alpaIdx]) : null,
+          nasehat: nasehatIdx !== -1 ? cleanCell(row[nasehatIdx]) : null
         });
       }
 
@@ -1042,7 +1143,9 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
           nis: "4602", nama: "ABRAHAM ALEX PRATAMA", kelas: "1A",
           scores: { Ah: 80, Aq: 77, Fq: 77, Nw: 85, Sf: 84, Qr: 75, TH: 70, TQ: 70 },
           jml: "1665", rata: "72.4", rkng: "3",
-          sakit: null, izin: null, alpa: null, terlambat: null, tidakJamaah: null, nasehat: null
+          kelakuan: null, kerajinan: null, kedisiplinan: null,
+          terlambat: null, tidakJamaah: null, tahfidh3x: null,
+          sakit: null, izin: null, alpa: null, nasehat: null
         }];
       }
       const mode = document.getElementById('printMode').value;
@@ -1076,11 +1179,15 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
         </tr>
       `).join('');
 
+      const finalKelakuan = st.kelakuan !== null ? st.kelakuan : cfg.kelakuan;
+      const finalKerajinan = st.kerajinan !== null ? st.kerajinan : cfg.kerajinan;
+      const finalKedisiplinan = st.kedisiplinan !== null ? st.kedisiplinan : cfg.kedisiplinan;
+      const finalTerlambat = st.terlambat !== null ? st.terlambat : cfg.terlambat;
+      const finalTidakJamaah = st.tidakJamaah !== null ? st.tidakJamaah : cfg.tidakJamaah;
+      const finalTahfidh3x = st.tahfidh3x !== null ? formatTahfidh3x(st.tahfidh3x) : formatTahfidh3x(cfg.tahfidhSepekan);
       const finalSakit = st.sakit !== null ? st.sakit : cfg.sakit;
       const finalIzin = st.izin !== null ? st.izin : cfg.izin;
       const finalAlpa = st.alpa !== null ? st.alpa : cfg.alpa;
-      const finalTerlambat = st.terlambat !== null ? st.terlambat : cfg.terlambat;
-      const finalTidakJamaah = st.tidakJamaah !== null ? st.tidakJamaah : cfg.tidakJamaah;
       const finalNasehat = st.nasehat !== null ? st.nasehat : cfg.nasehat;
       const tahfidhAkhirTQ = getScoreByCodes(st.scores, ['TQ']);
       const tahfidhAkhirTH = getScoreByCodes(st.scores, ['TH']);
@@ -1110,7 +1217,7 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
                     <div class="cover-field-label">Nama Santri</div>
                     <div class="cover-field-val">${st.nama}</div>
                     <div class="cover-field-label">Nomor Induk / Kelas</div>
-                    <div class="cover-field-val">${st.nis} &nbsp;•&nbsp; Kelas ${st.kelas}</div>
+                    <div class="cover-field-val">${st.nis}  •  Kelas ${st.kelas}</div>
                   </div>
                   <div class="cover-bottom-note">DOCUMEN SALINAN RAPORT MA'HAD AL ISLAM DARUL FALAH</div>
                 </div>
@@ -1177,13 +1284,13 @@ Jaga selalu sholat berjamaah tepat waktu, murojaah hafalan Al-Qur'an, dan jadila
 
                   <table class="rekap-3col">
                     <tr>
-                      <td>Kelakuan: ${cfg.kelakuan}</td>
-                      <td>Kerajinan: ${cfg.kerajinan}</td>
-                      <td>Kedisiplinan: ${cfg.kedisiplinan}</td>
+                      <td>Kelakuan: ${finalKelakuan}</td>
+                      <td>Kerajinan: ${finalKerajinan}</td>
+                      <td>Kedisiplinan: ${finalKedisiplinan}</td>
                     </tr>
                     <tr>
                       <td><u>Keaktifan Shalat Jama'ah:</u><br>${finalTerlambat}x terlambat, ${finalTidakJamaah}x tdk jamaah</td>
-                      <td><u>Tahfidh 3x sepekan:</u><br>${cfg.tahfidhSepekan}</td>
+                      <td><u>Tahfidh 3x sepekan:</u><br>${finalTahfidh3x}</td>
                       <td><u>Absensi sekolah:</u><br>${finalSakit}x sakit, ${finalIzin}x izin, ${finalAlpa}x alpa</td>
                     </tr>
                   </table>
